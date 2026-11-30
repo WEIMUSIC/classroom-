@@ -657,6 +657,19 @@ body.present .cv{display:block}
 @keyframes floatup{to{transform:translateY(-120vh) rotate(30deg)}}
 #tasks{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:48;display:flex;align-items:center;justify-content:center;padding:16px}
 #tasks.hidden{display:none}
+.mqbar{position:absolute;left:0;right:0;top:0;height:58px;background:linear-gradient(180deg,#111827,#1f2937);border-bottom:4px solid #fbbf24;z-index:8;display:flex;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.mqbar.bot{top:auto;bottom:0;border-bottom:0;border-top:4px solid #fbbf24}
+.mqtrack{flex:1;overflow:hidden;white-space:nowrap;height:100%;display:flex;align-items:center}
+.mqtext{display:inline-block;padding-left:100%;font-size:36px;font-weight:900;color:#fde047;text-shadow:0 0 10px rgba(253,224,71,.6);letter-spacing:2px;animation:mqrun linear infinite}
+@keyframes mqrun{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.mqx{flex:none;width:44px;height:44px;margin:0 8px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer}
+.mqform{text-align:left}
+.mqrow{display:flex;gap:10px;align-items:center;margin:8px 0}
+.mqrow b{width:44px;flex:none}
+.mqrow textarea{flex:1;min-height:70px;font-size:20px;font-family:inherit;padding:8px;border-radius:10px;border:2px solid #cbd5e1}
+.mqrow input{font-size:20px;padding:4px 8px;border-radius:8px;border:2px solid #cbd5e1}
+.mqtpl{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px 54px}
+.mqtpl .chip{cursor:pointer;font-size:15px}
 #cards{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:49;display:flex;align-items:center;justify-content:center;padding:16px}
 #cards.hidden{display:none}
 .rcprev{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:12px 18px;background:#f1f5f9;margin:8px 18px;border-radius:14px}
@@ -1122,7 +1135,7 @@ function notesHTML(c){
     (ns.length?ns.map(n=>'<li class="'+(n.done?'done':'')+'"><button class="nck" data-nt="tg" data-id="'+n.id+'">'+(n.done?'✔':'')+'</button><span>'+esc(n.text)+'</span><button class="ndel" data-nt="del" data-id="'+n.id+'" title="刪除">×</button></li>').join(''):'<li class="empty">（還沒有事項）</li>')+
     '</ul><div class="nadd"><input type="text" id="ntIn" placeholder="新增事項…" maxlength="40"><button data-nt="add">＋</button></div>'+
     (ns.some(n=>n.done)?'<button class="nclr" data-nt="clr">清除已完成</button>':'')+
-    '<div class="tools"><button class="toolbtn" data-tool="bonus">🌟 加碼星星</button><button class="toolbtn" data-tool="clean">🧹 下課整理</button><button class="toolbtn" data-tool="draw">🎲 抽籤</button><button class="toolbtn" data-tool="timer" id="sTimer">⏱️ 計時器</button></div></aside>';
+    '<div class="tools"><button class="toolbtn" data-tool="bonus">🌟 加碼星星</button><button class="toolbtn" data-tool="clean">🧹 下課整理</button><button class="toolbtn" data-tool="draw">🎲 抽籤</button><button class="toolbtn" data-tool="timer" id="sTimer">⏱️ 計時器</button><button class="toolbtn" data-tool="mq">📢 跑馬燈'+(S.marquee&&S.marquee.on?' ●':'')+'</button></div></aside>';
 }
 function addNote(){const c=cur(),i=$('#ntIn');if(!c||!i)return;const t=i.value.trim();if(!t)return;c.notes=c.notes||[];c.notes.push({id:uid(),text:t,done:false});save();renderClass();const n=$('#ntIn');if(n)n.focus();}
 const gcShow={};
@@ -1149,7 +1162,7 @@ function renderClass(){
      }else{
        h+='<div class="'+cls+' mini" data-gsx="'+G.g+'" style="left:'+G.gx+'px;top:'+(G.cy-78)+'px;border-color:'+G.fl+'" title="打開加分面板"><b class="gse" style="background:'+G.fl+'">＋</b><div class="gsv">'+v+'</div><div class="gsl">本節分數</div></div>';
      }});}
-  h+=beastsHTML(c)+stickers(c,st=>({x:st.x,y:st.y}))+alertStickers(c)+(S.settings.legendOpen?legendHTML(c,560,600,'open'):legendHTML(c,560,600,'mini'))+'</div></div>';
+  h+=beastsHTML(c)+stickers(c,st=>({x:st.x,y:st.y}))+alertStickers(c)+(S.settings.legendOpen?legendHTML(c,560,600,'open'):legendHTML(c,560,600,'mini'))+'</div>'+marqueeHTML()+'</div>';
   const un=c.students.filter(s=>!s.group).sort((a,b)=>a.no-b.no);
   if(un.length)h+='<div class="unseated"><b>未入座：</b>'+un.map(s=>'<button class="chip'+(selSeat==='u'+s.no?' on':'')+'" data-u="'+s.no+'">'+s.no+' '+esc(s.name)+'</button>').join('')+'</div>';
   h+='</div><aside class="board-side dateside"><div class="bt">今天</div><div id="dateBoard"></div>'+attMiniHTML(c)+'</aside></div>';
@@ -2233,6 +2246,26 @@ $('#draw').addEventListener('change',e=>{if(e.target.dataset.dr==='nr'){S.settin
 
 $('#pDraw').addEventListener('click',openDraw);
 
+/* ---------- 📢 跑馬燈 ---------- */
+const MQ_TPL=['現在是改第 {頁} 頁的譜的時間 ✏️','請翻開課本第 {頁} 頁 📖','請拿出直笛，準備練習 🎵','安靜練習時間，請專心 🤫','分組討論時間，請小聲說話 🗣️','收拾用品，準備下課 🧹'];
+let mqDraft=null;
+function marqueeHTML(){const m=S.marquee;if(!m||!m.on||!m.text)return '';const len=[...m.text].length,dur=Math.max(8,Math.round(len*0.55+6));
+  return '<div class="mqbar'+(TV()?' bot':'')+'"><div class="mqtrack"><span class="mqtext" style="animation-duration:'+dur+'s;animation-delay:-'+(((Date.now()-(m.t||0))/1000)%dur).toFixed(2)+'s">📢 '+esc(m.text)+'</span></div><button class="mqx" data-mq="off" title="關閉跑馬燈">✕</button></div>';}
+function openMarquee(){const m=S.marquee||{};mqDraft={text:m.text||'',page:m.page||''};renderMarqueeModal();}
+function renderMarqueeModal(){const d=mqDraft;
+  modal('<h2>📢 跑馬燈</h2><div class="mqform"><label class="mqrow"><b>頁數</b><input type="number" id="mqPage" min="1" max="999" value="'+esc(String(d.page||''))+'" placeholder="例如 29" style="width:110px"><span class="small">按下面的範本，會自動填入頁數</span></label>'+
+    '<div class="mqtpl">'+MQ_TPL.map((t,i)=>'<button class="chip" data-mqt="'+i+'">'+esc(t.replace('{頁}','＿'))+'</button>').join('')+'</div>'+
+    '<label class="mqrow" style="align-items:flex-start"><b>內容</b><textarea id="mqText" maxlength="80" placeholder="輸入要跑的文字">'+esc(d.text)+'</textarea></label></div>'+
+    '<div class="acts">'+(S.marquee&&S.marquee.on?'<button class="btn danger" data-act="off">關閉跑馬燈</button>':'')+'<button class="btn" data-act="x">取消</button><button class="btn pri" data-act="go" style="font-size:20px">▶ 開始跑</button></div>','mqm',
+    {off:()=>{S.marquee=Object.assign({},S.marquee,{on:false});save();renderClass();},
+     go:()=>{}});
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-mqt]');if(t&&document.querySelector('#overlay .modal.mqm')){const pg=$('#mqPage').value.trim();let s=MQ_TPL[+t.dataset.mqt];if(s.includes('{頁}')){if(!pg){toast('先輸入頁數');$('#mqPage').focus();return;}s=s.replace('{頁}',pg);}$('#mqText').value=s;return;}
+  const g=e.target.closest('.modal.mqm [data-act="go"]');if(g){e.stopPropagation();e.preventDefault();const tx=$('#mqText').value.trim();if(!tx){toast('請輸入跑馬燈的文字');return;}S.marquee={on:true,text:tx,page:$('#mqPage').value.trim(),t:Date.now()};save();closeModal();if(view==='class')renderClass();toast('📢 跑馬燈開始了');return;}
+  const x=e.target.closest('[data-mq="off"]');if(x){S.marquee=Object.assign({},S.marquee,{on:false});save();renderClass();}
+},true);
+
 /* ---------- 缺考・缺交作業 ---------- */
 const TK={exam:{icon:'📝',name:'考試',miss:'缺考',done:'已補考'},hw:{icon:'📄',name:'作業',miss:'缺交',done:'已補交'}};
 let tkNew={type:'exam',name:'',date:null},tkShowDone=false;
@@ -2892,7 +2925,7 @@ $('#view-class').addEventListener('click',e=>{
     else if(a==='del'){c.notes=c.notes.filter(x=>x.id!==nb.dataset.id);save();renderClass();}
     else if(a==='clr'){c.notes=c.notes.filter(x=>!x.done);save();renderClass();}
     return;}}
-  {const tb=e.target.closest('[data-tool]');if(tb){if(tb.dataset.tool==='bonus')bonusStar(0);else if(tb.dataset.tool==='clean')openClean();else if(tb.dataset.tool==='draw')openDraw();else{const w=$('#tw');if(w.classList.contains('hidden'))twToggleOpen();else w.classList.remove('min');}return;}}
+  {const tb=e.target.closest('[data-tool]');if(tb){if(tb.dataset.tool==='mq')openMarquee();else if(tb.dataset.tool==='bonus')bonusStar(0);else if(tb.dataset.tool==='clean')openClean();else if(tb.dataset.tool==='draw')openDraw();else{const w=$('#tw');if(w.classList.contains('hidden'))twToggleOpen();else w.classList.remove('min');}return;}}
   {const bz=e.target.closest('[data-beast]');if(bz&&!editMode){const c=cur(),g=+bz.dataset.beast,key=c.id+'_'+g,tk=talk[key];if(tapEgg(c,g,bz))return;
     if(!c.session&&!(tk&&Date.now()<tk.until)){const pool=quotePool();let q;do{q=pool[Math.floor(Math.random()*pool.length)];}while(pool.length>1&&tk&&q===tk.q);
       talk[key]={q:q,until:Date.now()+8000};ensureAudio();[660,880,990].forEach((f,i)=>setTimeout(()=>tone(f,0.09,'sine',0.12),i*90));renderClass();
