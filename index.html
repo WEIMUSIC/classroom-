@@ -1173,7 +1173,7 @@ window.addEventListener('resize',fitMap);
 /* ---------- core actions ---------- */
 function startLesson(){
   const c=cur();if(!c)return;
-  c.graceUndo=[];c.session={start:Date.now(),counts:{},last:{},totals:{},ivG:{},ivAll:0,iv:0,undo:[],gScore:{},apples:lessonApples(),applesStart:lessonApples()};
+  c.graceUndo=[];c.session={host:(typeof CLOUD!=='undefined'?CLOUD.cid:null),start:Date.now(),counts:{},last:{},totals:{},ivG:{},ivAll:0,iv:0,undo:[],gScore:{},apples:lessonApples(),applesStart:lessonApples()};
   save();renderAll();toast(c.name+' 開始上課！');
   c.session.quotes=pickQuotes(c);save();showQuotes(c,S.settings.quoteSec||20);
   const np=c.nextPlan,pend=tkPendingHTML(c);
@@ -2440,7 +2440,7 @@ $('#overlay').addEventListener('change',e=>{const k=e.target.dataset.lf;if(!k)re
 const CKEY='cog_cloud';
 const DEF_CFG='const firebaseConfig = {\n  apiKey: "AIzaSyAx7fpR0OvfBkHDd9ugOPy5AsqnT_MKN9U",\n  authDomain: "classroom-ad44d.firebaseapp.com",\n  databaseURL: "https://classroom-ad44d-default-rtdb.asia-southeast1.firebasedatabase.app",\n  projectId: "classroom-ad44d",\n  storageBucket: "classroom-ad44d.firebasestorage.app",\n  messagingSenderId: "1012000014562",\n  appId: "1:1012000014562:web:e1f2669bcab686dd851ebb"\n};';
 let CC=(()=>{let o;try{o=Object.assign({cfg:'',pass:'tmes0443',on:false},JSON.parse(store&&store.getItem(CKEY)||'{}'));}catch(e){o={cfg:'',pass:'tmes0443',on:false};}if(!parseCfg(o.cfg))o.cfg=DEF_CFG;return o;})();
-const CLOUD={ref:null,cid:Math.random().toString(36).slice(2,10),status:'off',applying:false,timer:null,lastT:0,detach:null};
+const CLOUD={ready:false,pending:false,ref:null,cid:(()=>{let v=null;try{v=localStorage.getItem('cog_cid');if(!v){v=Math.random().toString(36).slice(2,10);localStorage.setItem('cog_cid',v);}}catch(e){v=Math.random().toString(36).slice(2,10);}return v;})(),status:'off',applying:false,timer:null,lastT:0,detach:null};
 function saveCC(){try{store&&store.setItem(CKEY,JSON.stringify(CC));}catch(e){}}
 function parseCfg(t){const o={};String(t).replace(/(\w+)\s*:\s*["']([^"']+)["']/g,(m,k,v)=>{o[k]=v;});return o.apiKey&&o.databaseURL?o:null;}
 async function roomKey(p){const txt='cog|'+p;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40);}
@@ -2453,13 +2453,18 @@ function setCloud(st){CLOUD.status=st;const b=$('#cloudChip');if(!b)return;
   b.textContent={connecting:'☁️ 連線中…',ok:'☁️ 已同步',sync:'☁️ 同步中…',offline:'⚠️ 雲端離線',err:'⚠️ 雲端錯誤'}[st]||st;
   b.style.background=st==='ok'?'#059669':st==='offline'||st==='err'?'#b45309':'#33415f';
   if(view==='settings')renderSettings();}
+function snapsHTML(){let L=[];try{L=JSON.parse(localStorage.getItem('cog_snaps')||'[]');}catch(e){}
+  if(!L.length)return '';
+  return '<div class="row" style="align-items:flex-start;margin-top:10px"><b style="width:120px">資料救援</b><div style="flex:1"><div class="small" style="margin-bottom:6px">這台裝置每次收到其他裝置的資料前，會先留一份備份（保留最近 4 份）。如果發現加分或紀錄不見了，可以還原到當時的狀態。</div>'+
+    L.map((x,i)=>{const d=new Date(x.t);let info='';try{const o=JSON.parse(x.data);const c=o.classes.find(k=>k.id===S.cur)||o.classes[0];info=c?esc(c.name)+'：⭐ '+[1,2,3,4,5].map(g=>(c.groupPts||{})[g]||0).join('／')+'，上課紀錄 '+(c.lessons||[]).length+' 節'+(c.session?'（上課中）':''):'';}catch(e){}
+      return '<div class="row" style="margin:3px 0"><span style="width:150px">'+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'</span><span class="small" style="flex:1">'+info+'</span><button class="btn sm" data-snap="'+i+'">還原這份</button></div>';}).join('')+'</div></div>';}
 function cloudPanelHTML(){
   const st={off:'未連線',connecting:'連線中…',ok:'✅ 已連線，資料會自動同步',sync:'同步中…',offline:'⚠️ 網路中斷，恢復後會自動同步',err:'⚠️ 連線失敗，請檢查設定碼'}[CLOUD.status];
   return '<div class="panel"><h2>☁️ 雲端連動（電腦・平板）</h2><div class="small" style="font-size:14px;line-height:1.7">連線後，用同一組「Firebase 設定碼」和「班級密碼」的電腦、平板會共用同一份資料：在平板上記秩序、加分，投影的電腦會馬上跟著變。<br><b>學生照片不會上傳</b>，只留在各自的裝置上。</div>'+
     '<div class="row"><b style="width:120px">狀態</b><span>'+st+'</span></div>'+
     '<div class="row" style="align-items:flex-start"><b style="width:120px">Firebase 設定碼</b><textarea id="ccCfg" placeholder="把 Firebase 給的 const firebaseConfig = { ... } 整段貼在這裡" style="flex:1;min-height:110px;font-family:monospace;font-size:13px">'+esc(CC.cfg)+'</textarea></div>'+
     '<div class="row"><b style="width:120px">班級密碼</b><input type="text" id="ccPass" value="'+esc(CC.pass)+'" style="width:140px"><span class="small">所有裝置都要輸入一樣的密碼</span></div>'+
-    '<div class="row">'+(CC.on?'<button class="btn danger" data-cl2="off">中斷連線</button><button class="btn" data-cl2="push">⬆️ 用這台的資料覆蓋雲端</button><button class="btn" data-cl2="pull">⬇️ 用雲端的資料覆蓋這台</button>':'<button class="btn pri" data-cl2="on">☁️ 連線</button>')+'</div></div>';
+    '<div class="row">'+(CC.on?'<button class="btn danger" data-cl2="off">中斷連線</button><button class="btn" data-cl2="push">⬆️ 用這台的資料覆蓋雲端</button><button class="btn" data-cl2="pull">⬇️ 用雲端的資料覆蓋這台</button>':'<button class="btn pri" data-cl2="on">☁️ 連線</button>')+'</div>'+snapsHTML()+'</div>';
 }
 async function cloudConnect(first){
   const cfg=parseCfg(CC.cfg);if(!cfg){toast('設定碼看不懂，請整段貼上 Firebase 的 firebaseConfig');CC.on=false;saveCC();setCloud('off');return;}
@@ -2473,22 +2478,25 @@ async function cloudConnect(first){
     if(first&&v&&v.data){
       await new Promise(res=>modal('<div style="font-size:54px">☁️</div><h2>雲端已經有資料了</h2><div>雲端資料最後更新：'+new Date(v.t).toLocaleString('zh-TW')+'<br>要使用哪一份？</div><div class="acts"><button class="btn" data-act="mine">用這台的資料（覆蓋雲端）</button><button class="btn pri" data-act="cloud">用雲端的資料</button></div>','',{mine:()=>{cloudPushNow();res();},cloud:()=>{applyRemote(v,true);res();},x:res}));
     }else if(!v)cloudPushNow();else applyRemote(v,false);
+    CLOUD.ready=true;CLOUD.pending=false;
     const h=ref.on('value',sn=>{const d=sn.val();if(d&&d.cid!==CLOUD.cid&&d.t>=CLOUD.lastT)applyRemote(d,false);},err=>{setCloud('err');});
-    const ch=db.ref('.info/connected').on('value',sn=>{setCloud(sn.val()?'ok':'offline');if(sn.val())cloudPull();});
+    const ch=db.ref('.info/connected').on('value',sn=>{setCloud(sn.val()?'ok':'offline');if(sn.val())cloudPull();else CLOUD.ready=false;});
     const oh=db.ref('.info/serverTimeOffset').on('value',sn=>{CLOUD.off=sn.val()||0;});
     CLOUD.detach=()=>{ref.off('value',h);db.ref('.info/connected').off('value',ch);db.ref('.info/serverTimeOffset').off('value',oh);};
     CC.on=true;saveCC();setCloud('ok');
   }catch(e){console.log(e);setCloud('err');toast('連線失敗：'+(e&&e.message?e.message.slice(0,60):''));}
 }
 function cloudNow(){return Date.now()+(CLOUD.off||0);}
-function cloudPushNow(){if(!CLOUD.ref)return;const t=cloudNow();CLOUD.lastT=t;setCloud('sync');
+function cloudPushNow(){CLOUD.timer=null;if(!CLOUD.ref)return;const t=cloudNow();CLOUD.lastT=t;setCloud('sync');
   CLOUD.ref.set({cid:CLOUD.cid,t:t,data:JSON.stringify(S)}).then(()=>setCloud('ok'),()=>setCloud('offline'));}
-window.__cloudPush=function(){if(!CC.on||!CLOUD.ref||CLOUD.applying)return;clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPushNow,350);};
-function cloudPull(){if(!CC.on||!CLOUD.ref)return;CLOUD.ref.get().then(sn=>{const d=sn.val();if(d&&d.data&&d.cid!==CLOUD.cid&&d.t>CLOUD.lastT)applyRemote(d,false);},()=>{});}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudPull();});
+window.__cloudPush=function(){if(!CC.on||!CLOUD.ref||CLOUD.applying)return;if(!CLOUD.ready){CLOUD.pending=true;return;}clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPushNow,350);};
+function cloudPull(){if(!CC.on||!CLOUD.ref)return;CLOUD.ref.get().then(sn=>{const d=sn.val();let applied=false;if(d&&d.data&&d.cid!==CLOUD.cid&&d.t>CLOUD.lastT){applyRemote(d,false);applied=true;}
+  const was=CLOUD.ready;CLOUD.ready=true;if(!applied&&CLOUD.pending){CLOUD.pending=false;window.__cloudPush();}CLOUD.pending=false;},()=>{});}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudPull();else if(CC.on){if(CLOUD.timer&&CLOUD.ready&&CLOUD.ref){clearTimeout(CLOUD.timer);CLOUD.timer=null;cloudPushNow();}CLOUD.ready=false;}});
 window.addEventListener('focus',cloudPull);
+function snapSave(why){try{const L=JSON.parse(localStorage.getItem('cog_snaps')||'[]');const now=Date.now();if(L.length&&now-L[0].t<3*60000)return;L.unshift({t:now,why:why||'',data:JSON.stringify(S)});while(L.length>4)L.pop();localStorage.setItem('cog_snaps',JSON.stringify(L));}catch(e){try{localStorage.removeItem('cog_snaps');}catch(e2){}}}
 function applyRemote(v,announce){
-  try{const ns=JSON.parse(v.data);if(!ns||!Array.isArray(ns.classes))return;
+  try{const ns=JSON.parse(v.data);if(!ns||!Array.isArray(ns.classes))return;snapSave('同步前');
     CLOUD.applying=true;CLOUD.lastT=v.t;const keepCur=S.cur;S=ns;S.settings=Object.assign({},DEF_SET,S.settings||{});S.classes.forEach(ensureSeats);
     if(S.classes.find(c=>c.id===keepCur))S.cur=keepCur;else if(!S.classes.find(c=>c.id===S.cur))S.cur=S.classes.length?S.classes[0].id:null;
     if(store){try{store.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -2799,7 +2807,10 @@ function renderSettings(){
     '<div class="row" style="margin-top:10px"><button class="btn pri" data-b="export">⬇️ 下載備份檔</button><label class="file btn">⬆️ 從備份檔還原<input type="file" accept=".json,application/json" id="importFile"></label>'+
     '<span class="small">上次備份：'+(S.lastBackup?new Date(S.lastBackup).toLocaleString('zh-TW'):'還沒有備份過')+'</span></div></div>';
 }
-$('#view-settings').addEventListener('click',e=>{if(e.target.closest('[data-b=export]'))exportData();const cb=e.target.closest('[data-cl2]');if(cb)cloudAction(cb.dataset.cl2);});
+$('#view-settings').addEventListener('click',e=>{if(e.target.closest('[data-b=export]'))exportData();const cb=e.target.closest('[data-cl2]');if(cb)cloudAction(cb.dataset.cl2);
+  const sn=e.target.closest('[data-snap]');if(sn){let L=[];try{L=JSON.parse(localStorage.getItem('cog_snaps')||'[]');}catch(err){}const x=L[+sn.dataset.snap];if(!x)return;const d=new Date(x.t);
+    confirmBox('還原到 '+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' 的資料？','全部班級的資料都會回到那個時間點'+(CC.on?'，並同步到其他裝置':'')+'。之後才做的加分和紀錄會不見。','還原',()=>{snapSave('還原前');const keep=S.cur;S=JSON.parse(x.data);S.settings=Object.assign({},DEF_SET,S.settings||{});S.classes.forEach(ensureSeats);if(S.classes.find(k=>k.id===keep))S.cur=keep;save();if(CC.on&&CLOUD.ref)cloudPushNow();renderAll();toast('✅ 已還原');},true);}
+});
 function exportData(){
   const ph={};
   if(store){for(let i=0;i<store.length;i++){const k=store.key(i);if(k&&k.indexOf(PH)===0)ph[k]=store.getItem(k);}}
@@ -2951,7 +2962,7 @@ function updateToday(){const d=new Date(),w='日一二三四五六'[d.getDay()];
 updateToday();setInterval(updateToday,60000);
 setInterval(()=>{
   const now=Date.now();
-  S.classes.forEach(c=>{if(c.session){processRecovery(c,now);processIntervals(c,now);}});
+  S.classes.forEach(c=>{if(c.session){if(CC.on&&(!CLOUD.ready||(c.session.host&&c.session.host!==CLOUD.cid)))return;processRecovery(c,now);processIntervals(c,now);}});
   updateTimer();
 },1000);
 
