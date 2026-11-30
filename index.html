@@ -2246,7 +2246,7 @@ $('#draw').addEventListener('change',e=>{if(e.target.dataset.dr==='nr'){S.settin
 $('#pDraw').addEventListener('click',openDraw);
 
 /* ---------- 📢 跑馬燈 ---------- */
-const MQ_TPL=['現在是改第 {頁} 頁的譜的時間 ✏️','請翻開課本第 {頁} 頁 📖','請拿出直笛，準備練習 🎵','安靜練習時間，請專心 🤫','分組討論時間，請小聲說話 🗣️','收拾用品，準備下課 🧹'];
+const MQ_TPL=['現在是改第 {頁} 頁的譜的時間 ✏️','現在是寫第 {頁} 頁的譜的時間 ✍️','請翻開課本第 {頁} 頁 📖','請拿出直笛，準備練習 🎵','安靜練習時間，請專心 🤫','分組討論時間，請小聲說話 🗣️','收拾用品，準備下課 🧹'];
 let mqDraft=null;
 function marqueeHTML(){const m=S.marquee;if(!m||!m.on||!m.text)return '';const len=[...m.text].length,dur=Math.max(8,Math.round((1650+44*len)/170));
   return '<div class="mqbar"><div class="mqtrack"><span class="mqtext" style="animation-duration:'+dur+'s;animation-delay:-'+(((Date.now()-(m.t||0))/1000)%dur).toFixed(2)+'s">📢 '+esc(m.text)+'</span></div><button class="mqx" data-mq="off" title="關閉跑馬燈">✕</button></div>';}
