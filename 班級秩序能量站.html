@@ -1200,6 +1200,14 @@ $('#overlay').addEventListener('input',e=>{if(e.target.id==='npTxt')npTmp.text=e
 $('#overlay').addEventListener('change',e=>{if(e.target.id==='npAdd')npTmp.add=e.target.checked;});
 $('#overlay').addEventListener('click',e=>{const b=e.target.closest('[data-np]');if(!b)return;const ta=$('#npTxt');if(!ta)return;const t=b.dataset.np;ta.value=(ta.value.trim()?ta.value.trim().replace(/[；;]$/,'')+'；':'')+t;npTmp.text=ta.value;ta.focus();});
 function endLesson(){
+  const c0=cur();if(!c0||!c0.session)return;
+  if(CC.on&&CLOUD.ref&&!endLesson._checked){const cid=c0.id,st=c0.session.start;toast('☁️ 確認其他裝置的最新狀態…');
+    CLOUD.ref.get().then(sn=>{const d=sn.val();if(d&&d.data&&d.cid!==CLOUD.cid&&d.t>CLOUD.lastT){let ns=null;try{ns=JSON.parse(d.data);}catch(e){}
+        const rc=ns&&ns.classes&&ns.classes.find(k=>k.id===cid);
+        if(rc&&(!rc.session||rc.session.start!==st)){applyRemote(d,false);toast('✅ 這節課已經在另一台裝置下課了，不用再按一次');return;}
+        applyRemote(d,false);}
+      endLesson._checked=true;try{endLesson();}finally{endLesson._checked=false;}},()=>{endLesson._checked=true;try{endLesson();}finally{endLesson._checked=false;}});
+    return;}
   const c=cur();if(!c||!c.session)return;
   const mins=Math.floor((Date.now()-c.session.start)/60000);
   const doEnd=()=>{
@@ -2466,14 +2474,19 @@ async function cloudConnect(first){
       await new Promise(res=>modal('<div style="font-size:54px">☁️</div><h2>雲端已經有資料了</h2><div>雲端資料最後更新：'+new Date(v.t).toLocaleString('zh-TW')+'<br>要使用哪一份？</div><div class="acts"><button class="btn" data-act="mine">用這台的資料（覆蓋雲端）</button><button class="btn pri" data-act="cloud">用雲端的資料</button></div>','',{mine:()=>{cloudPushNow();res();},cloud:()=>{applyRemote(v,true);res();},x:res}));
     }else if(!v)cloudPushNow();else applyRemote(v,false);
     const h=ref.on('value',sn=>{const d=sn.val();if(d&&d.cid!==CLOUD.cid&&d.t>=CLOUD.lastT)applyRemote(d,false);},err=>{setCloud('err');});
-    const ch=db.ref('.info/connected').on('value',sn=>setCloud(sn.val()?'ok':'offline'));
-    CLOUD.detach=()=>{ref.off('value',h);db.ref('.info/connected').off('value',ch);};
+    const ch=db.ref('.info/connected').on('value',sn=>{setCloud(sn.val()?'ok':'offline');if(sn.val())cloudPull();});
+    const oh=db.ref('.info/serverTimeOffset').on('value',sn=>{CLOUD.off=sn.val()||0;});
+    CLOUD.detach=()=>{ref.off('value',h);db.ref('.info/connected').off('value',ch);db.ref('.info/serverTimeOffset').off('value',oh);};
     CC.on=true;saveCC();setCloud('ok');
   }catch(e){console.log(e);setCloud('err');toast('連線失敗：'+(e&&e.message?e.message.slice(0,60):''));}
 }
-function cloudPushNow(){if(!CLOUD.ref)return;const t=Date.now();CLOUD.lastT=t;setCloud('sync');
+function cloudNow(){return Date.now()+(CLOUD.off||0);}
+function cloudPushNow(){if(!CLOUD.ref)return;const t=cloudNow();CLOUD.lastT=t;setCloud('sync');
   CLOUD.ref.set({cid:CLOUD.cid,t:t,data:JSON.stringify(S)}).then(()=>setCloud('ok'),()=>setCloud('offline'));}
 window.__cloudPush=function(){if(!CC.on||!CLOUD.ref||CLOUD.applying)return;clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPushNow,350);};
+function cloudPull(){if(!CC.on||!CLOUD.ref)return;CLOUD.ref.get().then(sn=>{const d=sn.val();if(d&&d.data&&d.cid!==CLOUD.cid&&d.t>CLOUD.lastT)applyRemote(d,false);},()=>{});}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudPull();});
+window.addEventListener('focus',cloudPull);
 function applyRemote(v,announce){
   try{const ns=JSON.parse(v.data);if(!ns||!Array.isArray(ns.classes))return;
     CLOUD.applying=true;CLOUD.lastT=v.t;const keepCur=S.cur;S=ns;S.settings=Object.assign({},DEF_SET,S.settings||{});S.classes.forEach(ensureSeats);
