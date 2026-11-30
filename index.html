@@ -657,11 +657,11 @@ body.present .cv{display:block}
 @keyframes floatup{to{transform:translateY(-120vh) rotate(30deg)}}
 #tasks{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:48;display:flex;align-items:center;justify-content:center;padding:16px}
 #tasks.hidden{display:none}
-.mqbar{position:absolute;left:750px;top:420px;width:500px;height:86px;background:linear-gradient(180deg,#111827,#1f2937);border:5px solid #fbbf24;border-radius:18px;z-index:3;display:flex;align-items:center;box-shadow:0 6px 16px rgba(0,0,0,.3);overflow:hidden}
+.mqbar{position:absolute;left:150px;top:533px;width:1650px;height:64px;background:linear-gradient(180deg,#111827,#1f2937);border-top:4px solid #fbbf24;border-bottom:4px solid #fbbf24;box-sizing:border-box;z-index:6;display:flex;align-items:center;box-shadow:0 6px 16px rgba(0,0,0,.3);overflow:hidden}
 .mqtrack{flex:1;overflow:hidden;white-space:nowrap;height:100%;display:flex;align-items:center}
-.mqtext{display:inline-block;padding-left:100%;font-size:46px;font-weight:900;color:#fde047;text-shadow:0 0 10px rgba(253,224,71,.6);letter-spacing:2px;animation:mqrun linear infinite}
+.mqtext{display:inline-block;padding-left:100%;font-size:44px;line-height:1;font-weight:900;color:#fde047;text-shadow:0 0 10px rgba(253,224,71,.6);letter-spacing:2px;animation:mqrun linear infinite}
 @keyframes mqrun{from{transform:translateX(0)}to{transform:translateX(-100%)}}
-.mqx{position:absolute;right:4px;top:4px;width:30px;height:30px;border:0;border-radius:8px;background:rgba(255,255,255,.15);color:#fff;font-size:16px;cursor:pointer;line-height:30px;padding:0}
+.mqx{position:absolute;right:8px;top:50%;margin-top:-17px;width:34px;height:34px;border:0;border-radius:8px;background:rgba(255,255,255,.15);color:#fff;font-size:16px;cursor:pointer;line-height:30px;padding:0}
 .mqform{text-align:left}
 .mqrow{display:flex;gap:10px;align-items:center;margin:8px 0}
 .mqrow b{width:44px;flex:none}
@@ -1082,7 +1082,7 @@ function treeHTML(c){
   h+='<div class="signpost"></div><div class="classsign" style="font-size:'+fs+'px">'+esc(nm)+'</div>';
   h+='<div class="treelabel'+(full?' full':'')+'">'+(ses?'🍎 '+ses.apples+' / '+(ses.applesStart||lessonApples()):'上課就會長 '+lessonApples()+' 顆🍎')+'</div>';
   if(ses&&!editMode)h+='<div class="treehit" data-tree="1" title="秩序不好？點一下，蘋果掉一顆"></div>';
-  return h+marqueeHTML()+'</div></div>';
+  return h+'</div></div>';
 }
 function playDrop(){
   const d=pendingDrop;pendingDrop=null;if(!d||view!=='class')return;
@@ -1161,7 +1161,7 @@ function renderClass(){
      }else{
        h+='<div class="'+cls+' mini" data-gsx="'+G.g+'" style="left:'+G.gx+'px;top:'+(G.cy-78)+'px;border-color:'+G.fl+'" title="打開加分面板"><b class="gse" style="background:'+G.fl+'">＋</b><div class="gsv">'+v+'</div><div class="gsl">本節分數</div></div>';
      }});}
-  h+=beastsHTML(c)+stickers(c,st=>({x:st.x,y:st.y}))+alertStickers(c)+(S.settings.legendOpen?legendHTML(c,560,600,'open'):legendHTML(c,560,600,'mini'))+'</div></div>';
+  h+=beastsHTML(c)+stickers(c,st=>({x:st.x,y:st.y}))+alertStickers(c)+(S.settings.legendOpen?legendHTML(c,560,600,'open'):legendHTML(c,560,600,'mini'))+marqueeHTML()+'</div></div>';
   const un=c.students.filter(s=>!s.group).sort((a,b)=>a.no-b.no);
   if(un.length)h+='<div class="unseated"><b>未入座：</b>'+un.map(s=>'<button class="chip'+(selSeat==='u'+s.no?' on':'')+'" data-u="'+s.no+'">'+s.no+' '+esc(s.name)+'</button>').join('')+'</div>';
   h+='</div><aside class="board-side dateside"><div class="bt">今天</div><div id="dateBoard"></div>'+attMiniHTML(c)+'</aside></div>';
@@ -2248,7 +2248,7 @@ $('#pDraw').addEventListener('click',openDraw);
 /* ---------- 📢 跑馬燈 ---------- */
 const MQ_TPL=['現在是改第 {頁} 頁的譜的時間 ✏️','請翻開課本第 {頁} 頁 📖','請拿出直笛，準備練習 🎵','安靜練習時間，請專心 🤫','分組討論時間，請小聲說話 🗣️','收拾用品，準備下課 🧹'];
 let mqDraft=null;
-function marqueeHTML(){const m=S.marquee;if(!m||!m.on||!m.text)return '';const len=[...m.text].length,dur=Math.max(6,Math.round((500+46*len)/110));
+function marqueeHTML(){const m=S.marquee;if(!m||!m.on||!m.text)return '';const len=[...m.text].length,dur=Math.max(8,Math.round((1650+44*len)/170));
   return '<div class="mqbar"><div class="mqtrack"><span class="mqtext" style="animation-duration:'+dur+'s;animation-delay:-'+(((Date.now()-(m.t||0))/1000)%dur).toFixed(2)+'s">📢 '+esc(m.text)+'</span></div><button class="mqx" data-mq="off" title="關閉跑馬燈">✕</button></div>';}
 function openMarquee(){const m=S.marquee||{};mqDraft={text:m.text||'',page:m.page||''};renderMarqueeModal();}
 function renderMarqueeModal(){const d=mqDraft;
