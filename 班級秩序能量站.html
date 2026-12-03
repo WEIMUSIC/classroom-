@@ -1523,7 +1523,7 @@ function healCost(c){if(!S.healCost2)S.healCost2=Object.assign({},DEF_HEAL2);ret
 const DEF_RANK=[3,2,1,1,0];function rankAward(){if(!Array.isArray(S.rankAward)||S.rankAward.length!==5)S.rankAward=DEF_RANK.slice();return S.rankAward;}
 function cleanN(){return S.settings.cleanFailN==null?5:S.settings.cleanFailN;}
 function sickN(){return S.settings.sickStreak==null?3:S.settings.sickStreak;}
-const STAGE=['神秘蛋','幼獸','成長期','成熟期','神獸'],STAGE_SZ=[70,78,96,116,140];
+const STAGE=['神秘蛋','幼獸','成長期','成熟期','神獸'],STAGE_SZ=[90,104,126,150,180];
 const DEF_EVO=[3,5,8,12];
 const DEF_BOX=[{icon:'🎫',name:'好寶寶貼紙',w:35,r:'N'},{icon:'✏️',name:'小文具一份',w:25,r:'N'},{icon:'🎵',name:'選一首下課歌',w:15,r:'R'},{icon:'🪑',name:'自選座位一節課',w:10,r:'R'},{icon:'🎤',name:'上台當小指揮',w:7,r:'SR'},{icon:'👑',name:'當一節課小老師',w:5,r:'SR'},{icon:'🧋',name:'一杯飲料',w:8,r:'SSR',elig:true,cap:1}];
 const RAR={N:{name:'普通',col:'#64748b'},R:{name:'稀有',col:'#2563eb'},SR:{name:'超稀有',col:'#9333ea'},SSR:{name:'傳說',col:'#d97706'}};
