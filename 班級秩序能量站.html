@@ -657,6 +657,9 @@ body.present .cv{display:block}
 @keyframes floatup{to{transform:translateY(-120vh) rotate(30deg)}}
 #tasks{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:48;display:flex;align-items:center;justify-content:center;padding:16px}
 #tasks.hidden{display:none}
+.modal.wide{width:min(1100px,96vw);max-width:96vw}
+.semsel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#eef2ff}
+.semprint table{width:100%;border-collapse:collapse;font-size:11pt}.semprint th,.semprint td{border:1px solid #94a3b8;padding:3px 5px;text-align:center}.semprint td.l{text-align:left}.semprint .hot{background:#ede9fe;font-weight:700}
 .mqbar{position:absolute;left:150px;top:533px;width:1650px;height:64px;background:linear-gradient(180deg,#111827,#1f2937);border-top:4px solid #fbbf24;border-bottom:4px solid #fbbf24;box-sizing:border-box;z-index:6;display:flex;align-items:center;box-shadow:0 6px 16px rgba(0,0,0,.3);overflow:hidden}
 .mqtrack{flex:1;overflow:hidden;white-space:nowrap;height:100%;display:flex;align-items:center}
 .mqtext{display:inline-block;padding-left:100%;font-size:44px;line-height:1;font-weight:900;color:#fde047;text-shadow:0 0 10px rgba(253,224,71,.6);letter-spacing:2px;animation:mqrun linear infinite}
@@ -2267,6 +2270,116 @@ document.addEventListener('click',e=>{
   const x=e.target.closest('[data-mq="off"]');if(x){S.marquee=Object.assign({},S.marquee,{on:false});save();renderClass();}
 },true);
 
+/* ---------- 學期封存 ---------- */
+function semGuess(){const d=new Date(),y=d.getFullYear()-1911,m=d.getMonth()+1;if(m>=8)return {y:y,s:'上'};if(m===1)return {y:y-1,s:'上'};return {y:y-1,s:'下'};}
+function archLabel(a){return a.y+' 學年 '+a.s+'學期';}
+function archClass(c){
+  const studs=c.students.slice().sort((a,b)=>a.no-b.no).map(s=>({no:s.no,name:s.name,group:s.group}));
+  const gb={};[1,2,3,4,5].forEach(g=>{const b=c.guard&&c.guard[g];gb[g]=b?{type:b.type,stage:b.stage,done:b.done||0}:null;});
+  const full={lessons:c.lessons||[],att:c.att||{},tasks:c.tasks||[]},sum={};
+  studs.forEach(s=>{sum[s.no]=studentSum(full,s.no);});
+  return {id:c.id,name:c.name,students:studs,sum:sum,nLessons:(c.lessons||[]).length,nBeasts:(c.beastLog||[]).length,nBox:(c.boxLog||[]).length,baskets:c.baskets||0,energy:c.energy||0,groupPts:c.groupPts||{},guard:gb};
+}
+function archClassFull(c){return Object.assign(archClass(c),{lessons:c.lessons||[],bonusLog:c.bonusLog||[],att:c.att||{},tasks:c.tasks||[],boxLog:c.boxLog||[],beastLog:c.beastLog||[],redeems:c.redeems||[],roles:c.roles||{}});}
+function resetClassForNewSem(c,clearRoles){
+  c.groupPts={};c.energy=0;c.goalShown=false;c.baskets=0;c.guard={};c.lessons=[];c.session=null;c.bonusLog=[];c.att={};c.tasks=[];c.boxLog=[];c.beastLog=[];c.redeems=[];c.nextPlan=null;c.graceUndo=[];c.notes=[];
+  if(clearRoles)c.roles={};
+}
+function studentSum(ac,no){
+  if(ac.sum)return ac.sum[no]||{rem:0,over:0,late:0,away:0,miss:0,tkMiss:0,tkPend:0};
+  const L=S.settings.limit;let rem=0,over=0,late=0,away=0,miss=0,tkMiss=0,tkPend=0;
+  (ac.lessons||[]).forEach(l=>{const n=(l.totals||{})[no]||0;rem+=n;if(n>L)over++;});
+  Object.values(ac.att||{}).forEach(a=>{const st=a.st&&a.st[no];if(st==='late')late++;else if(st&&ATT[st]&&ATT[st].away)away++;if(a.miss&&a.miss[no]&&a.miss[no].length)miss+=a.miss[no].length;});
+  (ac.tasks||[]).forEach(t=>{const m=t.miss&&t.miss[no];if(m){tkMiss++;if(!m.done)tkPend++;}});
+  return {rem,over,late,away,miss,tkMiss,tkPend};
+}
+function semTableHTML(ac,title){
+  const L=S.settings.limit;
+  let h='<div class="tblwrap"><table><thead><tr><th>座號</th><th class="l">姓名</th><th>組</th><th>提醒總次數</th><th>超過 '+L+' 次的節數</th><th>遲到</th><th>請假／缺席</th><th>缺帶件數</th><th>缺考缺交</th><th>未補</th></tr></thead><tbody>';
+  ac.students.forEach(s=>{const x=studentSum(ac,s.no);h+='<tr><td>'+s.no+'</td><td class="l">'+esc(s.name)+'</td><td>'+(s.group||'')+'</td><td>'+(x.rem||'')+'</td><td class="'+(x.over?'hot':'')+'">'+(x.over||'')+'</td><td>'+(x.late||'')+'</td><td>'+(x.away||'')+'</td><td>'+(x.miss||'')+'</td><td>'+(x.tkMiss||'')+'</td><td class="'+(x.tkPend?'hot':'')+'">'+(x.tkPend||'')+'</td></tr>';});
+  return h+'</tbody></table></div>';
+}
+function archOverviewHTML(ac){
+  const g=[1,2,3,4,5].map(k=>'第'+k+'組 ⭐'+((ac.groupPts||{})[k]||0)).join('　');
+  const bs=ac.nBeasts!=null?ac.nBeasts:(ac.beastLog||[]).length,nl=ac.nLessons!=null?ac.nLessons:(ac.lessons||[]).length,nb=ac.nBox!=null?ac.nBox:(ac.boxLog||[]).length;
+  return '<div class="small" style="line-height:1.8;margin-bottom:8px">上課 <b>'+nl+'</b> 節・果園收成 <b>'+(ac.baskets||0)+'</b> 籃・送回天上的神獸 <b>'+bs+'</b> 隻・盲盒 <b>'+nb+'</b> 次<br>期末星星：'+g+'</div>';
+}
+function curAsArch(c){return archClassFull(c);}
+function archRecordsHTML(c){
+  const A=S.archives||[];if(!A.length)return '';
+  const v=S.viewSem||'cur';
+  let h='<div class="panel semsel"><b>📚 查看學期：</b><select class="inp" id="semSel"><option value="cur"'+(v==='cur'?' selected':'')+'>目前學期（進行中）</option>'+A.map(a=>'<option value="'+a.id+'"'+(v===a.id?' selected':'')+'>'+archLabel(a)+'（已封存）</option>').join('')+'</select>'+
+    '<button class="btn" data-r="yeartbl">📊 學年總表</button></div>';
+  return h;
+}
+function archViewHTML(c){
+  const a=(S.archives||[]).find(x=>x.id===S.viewSem);if(!a)return null;
+  const ac=a.classes.find(k=>k.id===c.id)||a.classes.find(k=>k.name===c.name);
+  let h=archRecordsHTML(c)+'<div class="panel"><h2>📚 '+esc(c.name)+'・'+archLabel(a)+'</h2>';
+  if(!ac)return h+'<div class="small">這個學期沒有封存到這個班。</div></div>';
+  h+=archOverviewHTML(ac)+semTableHTML(ac)+'<div class="row" style="margin-top:10px"><button class="btn" data-r="semprint" data-a="'+a.id+'">🖨️ 列印這張表</button><button class="btn" data-r="semexport" data-a="'+a.id+'">⬇️ 下載這學期的統計</button></div></div>';
+  return h;
+}
+function yearTableHTML(c,y){
+  const sems=(S.archives||[]).filter(a=>a.y===y).map(a=>({lab:a.s+'學期',ac:a.classes.find(k=>k.id===c.id)||a.classes.find(k=>k.name===c.name)})).filter(x=>x.ac);
+  const g=semGuess();if(g.y===y&&!sems.some(x=>x.lab===g.s+'學期'))sems.push({lab:g.s+'學期（進行中）',ac:curAsArch(c)});
+  if(!sems.length)return '<div class="small">沒有這個學年的資料。</div>';
+  const L=S.settings.limit;
+  let h='<div class="tblwrap"><table><thead><tr><th rowspan="2">座號</th><th rowspan="2" class="l">姓名</th>'+sems.map(x=>'<th colspan="4">'+x.lab+'</th>').join('')+'<th colspan="4">學年合計</th></tr><tr>'+sems.concat([0]).map(()=>'<th>提醒</th><th>超過'+L+'次</th><th>缺帶</th><th>缺考缺交</th>').join('')+'</tr></thead><tbody>';
+  c.students.slice().sort((a,b)=>a.no-b.no).forEach(s=>{const t={rem:0,over:0,miss:0,tk:0};h+='<tr><td>'+s.no+'</td><td class="l">'+esc(s.name)+'</td>';
+    sems.forEach(x=>{const r=studentSum(x.ac,s.no);t.rem+=r.rem;t.over+=r.over;t.miss+=r.miss;t.tk+=r.tkMiss;h+='<td>'+(r.rem||'')+'</td><td class="'+(r.over?'hot':'')+'">'+(r.over||'')+'</td><td>'+(r.miss||'')+'</td><td>'+(r.tkMiss||'')+'</td>';});
+    h+='<td><b>'+(t.rem||'')+'</b></td><td class="'+(t.over?'hot':'')+'"><b>'+(t.over||'')+'</b></td><td><b>'+(t.miss||'')+'</b></td><td><b>'+(t.tk||'')+'</b></td></tr>';});
+  return h+'</tbody></table></div>';
+}
+function showYearTable(c){
+  const ys=[...new Set((S.archives||[]).map(a=>a.y).concat([semGuess().y]))].sort((a,b)=>b-a);let y=ys[0];
+  const draw=()=>{modal('<h2>📊 '+esc(c.name)+' 學年總表</h2><div class="row" style="justify-content:center">學年 <select class="inp" id="ySel">'+ys.map(v=>'<option value="'+v+'"'+(v===y?' selected':'')+'>'+v+' 學年</option>').join('')+'</select></div><div style="max-height:60vh;overflow:auto;text-align:left">'+yearTableHTML(c,y)+'</div><div class="acts"><button class="btn" data-act="pr">🖨️ 列印</button><button class="btn pri" data-act="x">關閉</button></div>','wide',{pr:()=>{printHTML('<h2 style="text-align:center">'+esc(c.name)+'　'+y+' 學年總表</h2>'+yearTableHTML(c,y));}});
+    const sel=$('#ySel');if(sel)sel.onchange=()=>{y=+sel.value;draw();};};
+  draw();
+}
+function printHTML(html){$('#printArea').innerHTML='<div class="semprint">'+html+'</div>';setTimeout(()=>{try{window.print();}catch(e){}},150);}
+function downloadJSON(obj,name){const b=new Blob([JSON.stringify(obj)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+let semDraft=null;
+function archPanelHTML(){
+  const A=S.archives||[];
+  return '<div class="panel"><h2>📚 學期封存・開始新學期</h2><div class="small" style="font-size:14px;line-height:1.7">期末按「封存本學期」：每班這學期的上課紀錄、加分、點名缺帶、缺考缺交、盲盒和神獸紀錄都會存成一份學期存檔，之後可以在「紀錄」頁切換查看、印學年總表。<br>封存後會開始新學期：<b>學生名單、座號、照片保留</b>；星星、果園、守護獸和本學期紀錄全部歸零，從新的蛋重新開始。</div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn pri" data-sem="open">📦 封存本學期，開始新學期</button></div>'+
+    (A.length?'<h3>已封存的學期</h3>'+A.map(a=>'<div class="row" style="margin:4px 0"><b style="width:170px">'+archLabel(a)+'</b><span class="small" style="flex:1">'+a.classes.length+' 個班・封存於 '+new Date(a.t).toLocaleDateString('zh-TW')+'</span><button class="btn sm" data-sem="exp" data-a="'+a.id+'">⬇️ 下載</button><button class="btn sm danger" data-sem="del" data-a="'+a.id+'">刪除</button></div>').join(''):'')+
+    '<div class="row" style="margin-top:6px"><label class="file btn sm">⬆️ 匯入學期存檔<input type="file" accept=".json,application/json" id="semImport"></label></div></div>';
+}
+function openSemArchive(){
+  const g=semGuess();semDraft={y:g.y,s:g.s,cls:S.classes.map(c=>c.id),roles:true};drawSem();
+}
+function drawSem(){const d=semDraft;
+  modal('<h2>📦 封存本學期</h2><div style="text-align:left"><div class="row"><b>學期名稱</b><input type="number" class="inp" id="semY" value="'+d.y+'" style="width:90px"> 學年 <select class="inp" id="semS"><option'+(d.s==='上'?' selected':'')+'>上</option><option'+(d.s==='下'?' selected':'')+'>下</option></select> 學期</div>'+
+    '<div class="row" style="align-items:flex-start"><b>要封存的班</b><div style="flex:1;display:flex;flex-wrap:wrap;gap:6px">'+S.classes.map(c=>'<label class="chip"><input type="checkbox" class="semC" value="'+c.id+'"'+(d.cls.includes(c.id)?' checked':'')+'> '+esc(c.name)+(c.session?'（上課中）':'')+'</label>').join('')+'</div></div>'+
+    '<label class="row"><input type="checkbox" id="semR"'+(d.roles?' checked':'')+'> 幹部（組長、副組長…）一起清空，新學期重新設定</label>'+
+    '<div class="small" style="line-height:1.7;background:#fff7ed;border-radius:10px;padding:8px 12px">封存時會自動下載兩個檔案：完整備份，和這學期的完整紀錄（每節課的細節）。網頁裡只留每位同學的學期統計，所以不會越存越大。<br>新學期要重新分組：到「班級與照片」把名單第三欄改成新組別，按「套用名單」一次換好；或在上課畫面按「✏️ 調整座位」個別交換。</div></div>'+
+    '<div class="acts"><button class="btn" data-act="x">取消</button><button class="btn danger" data-act="go" style="font-size:19px">📦 封存並開始新學期</button></div>','',{go:()=>{}});
+}
+document.addEventListener('click',e=>{
+  const go=e.target.closest('.modal [data-act="go"]');if(!go||!$('#semY'))return;e.stopPropagation();e.preventDefault();
+  const y=+$('#semY').value,s=$('#semS').value,ids=[...document.querySelectorAll('.semC:checked')].map(x=>x.value),roles=$('#semR').checked;
+  if(!y){toast('請輸入學年');return;}if(!ids.length){toast('請至少選一個班');return;}
+  if((S.archives||[]).some(a=>a.y===y&&a.s===s)){if(!confirm(y+' 學年 '+s+'學期 已經封存過了，要再封存一份嗎？'))return;}
+  try{exportData();}catch(err){}
+  const arc={id:uid(),y:y,s:s,t:Date.now(),classes:[]},full={id:arc.id,y:y,s:s,t:arc.t,full:true,classes:[]};
+  S.classes.filter(c=>ids.includes(c.id)).forEach(c=>{arc.classes.push(archClass(c));full.classes.push(archClassFull(c));resetClassForNewSem(c,roles);});
+  setTimeout(()=>downloadJSON(full,'學期完整紀錄_'+y+s+'.json'),800);
+  S.archives=S.archives||[];S.archives.unshift(arc);S.viewSem='cur';save();closeModal();renderAll();
+  modal('<div style="font-size:54px">🎉</div><h2>'+archLabel(arc)+' 已封存</h2><div style="font-size:18px;line-height:1.7">'+arc.classes.length+' 個班開始新學期了！<br>星星、果園、守護獸都從頭開始。<br>記得到「班級與照片」設定新的分組'+(roles?'和幹部':'')+'。</div><div class="acts"><button class="btn pri" data-act="x">好</button></div>','party',{});
+},true);
+document.addEventListener('change',e=>{
+  if(e.target.id==='semSel'){S.viewSem=e.target.value;renderRecords();return;}
+  if(e.target.id==='semImport'){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{let a=JSON.parse(r.result);if(!a||!a.y||!Array.isArray(a.classes))throw 0;if(a.full||a.classes.some(k=>!k.sum))a={y:a.y,s:a.s,t:a.t||Date.now(),classes:a.classes.map(k=>{const sum={};(k.students||[]).forEach(st=>{sum[st.no]=studentSum({lessons:k.lessons||[],att:k.att||{},tasks:k.tasks||[]},st.no);});return {id:k.id,name:k.name,students:k.students,sum:sum,nLessons:(k.lessons||[]).length,nBeasts:(k.beastLog||[]).length,nBox:(k.boxLog||[]).length,baskets:k.baskets||0,energy:k.energy||0,groupPts:k.groupPts||{},guard:k.guard||{}};})};a.id=uid();S.archives=S.archives||[];S.archives.unshift(a);S.archives.sort((x,y)=>y.y-x.y||(x.s==='下'?-1:1));save();renderView();toast('✅ 已匯入 '+archLabel(a));}catch(err){toast('這不是學期存檔');}};r.readAsText(f);}
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-sem]');if(!b)return;const a=b.dataset.sem,A=S.archives||[],x=A.find(k=>k.id===b.dataset.a);
+  if(a==='open')openSemArchive();
+  else if(a==='exp'&&x)downloadJSON(x,'學期存檔_'+x.y+x.s+'.json');
+  else if(a==='del'&&x)confirmBox('刪除 '+archLabel(x)+' 的存檔？','刪除後無法復原，建議先下載一份。','刪除',()=>{S.archives=A.filter(k=>k!==x);if(S.viewSem===x.id)S.viewSem='cur';save();renderView();},true);
+});
+
 /* ---------- 缺考・缺交作業 ---------- */
 const TK={exam:{icon:'📝',name:'考試',miss:'缺考',done:'已補考'},hw:{icon:'📄',name:'作業',miss:'缺交',done:'已補交'}};
 let tkNew={type:'exam',name:'',date:null},tkShowDone=false;
@@ -2634,9 +2747,10 @@ function exportScoreCSV(){
 function renderRecords(){
   const c=cur(),m=$('#view-records');
   if(!c){m.innerHTML='<div class="empty">還沒有班級。</div>';return;}
+  {const av=S.viewSem&&S.viewSem!=='cur'?archViewHTML(c):null;if(av){m.innerHTML=av;return;}}
   const L=S.settings.limit,ls=c.lessons.slice(-8),wk=Date.now()-7*864e5;
   const recent=c.lessons.filter(l=>l.start>=wk);
-  let h='<div class="panel"><h2>📋 '+esc(c.name)+'：個人紀錄（只在這個畫面顯示）</h2>';
+  let h=archRecordsHTML(c)+'<div class="panel"><h2>📋 '+esc(c.name)+'：個人紀錄（只在這個畫面顯示）</h2>';
   if(!c.lessons.length)h+='<div class="small">還沒有完成的課堂紀錄。下課後會出現在這裡。</div>';
   else{
     h+='<div class="small" style="margin-bottom:8px">數字＝該堂課被記的總次數（含已回復的）。紫色＝超過 '+L+' 次。</div><div class="tblwrap"><table><thead><tr><th>座號</th><th class="l">姓名</th>';
@@ -2667,6 +2781,9 @@ function renderRecords(){
 }
 $('#view-records').addEventListener('change',e=>{if(e.target.id==='attRange'){S.settings.attRange=e.target.value;save();renderRecords();}});
 $('#view-records').addEventListener('click',e=>{
+  {const b=e.target.closest('[data-r=yeartbl]');if(b){showYearTable(cur());return;}
+   const p2=e.target.closest('[data-r=semprint]');if(p2){const a=(S.archives||[]).find(x=>x.id===p2.dataset.a),c=cur(),ac=a&&(a.classes.find(k=>k.id===c.id)||a.classes.find(k=>k.name===c.name));if(ac)printHTML('<h2 style="text-align:center">'+esc(c.name)+'　'+archLabel(a)+'</h2>'+archOverviewHTML(ac)+semTableHTML(ac));return;}
+   const p3=e.target.closest('[data-r=semexport]');if(p3){const a=(S.archives||[]).find(x=>x.id===p3.dataset.a);if(a)downloadJSON(a,'學期存檔_'+a.y+a.s+'.json');return;}}
   const b=e.target.closest('[data-r]');if(!b)return;const c=cur();if(!c)return;const r=b.dataset.r;
   if(r==='lesslog'){const i=+b.dataset.i;showLessonLog(c,i<0?null:i);return;}
   if(r==='attcsv'){exportAttCSV(c);return;}
@@ -2836,7 +2953,7 @@ function renderSettings(){
       '<td><input type="number" min="1" max="500" value="'+goalOf(c)+'" data-cls="'+c.id+'" data-f="goal"> 顆</td><td><input type="number" min="0" max="30" value="'+perOf(c)+'" data-cls="'+c.id+'" data-f="per"> 次</td><td>🍎 '+c.energy+'（'+Math.round(Math.min(1,c.energy/goalOf(c))*100)+'%）</td></tr>').join('')+
     '</tbody></table></div></div>'+
     '<div class="panel"><h2>ℹ️ 資料存在哪裡</h2><div class="small" style="font-size:14px;line-height:1.7">名單、照片和紀錄都只存在<b>目前這台電腦的這個瀏覽器</b>。換電腦、換瀏覽器或清除瀏覽資料之後，資料就不見了。建議固定用教室的同一台電腦開這個頁面，並定期下載備份。</div></div>'+
-    cloudPanelHTML()+
+    cloudPanelHTML()+archPanelHTML()+
     '<div class="panel"><h2>💾 備份與還原</h2><div class="small" style="font-size:14px;line-height:1.7">備份檔包含所有班級的名單、照片、座位、果樹、星星和課堂紀錄。換電腦時，在新電腦打開這個工具，再按「從備份檔還原」就好。<br>備份檔裡有學生照片，請存放在安全的地方，不要上傳到公開的位置。</div>'+
     '<div class="row" style="margin-top:10px"><button class="btn pri" data-b="export">⬇️ 下載備份檔</button><label class="file btn">⬆️ 從備份檔還原<input type="file" accept=".json,application/json" id="importFile"></label>'+
     '<span class="small">上次備份：'+(S.lastBackup?new Date(S.lastBackup).toLocaleString('zh-TW'):'還沒有備份過')+'</span></div></div>';
