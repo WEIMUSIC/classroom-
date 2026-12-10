@@ -657,6 +657,48 @@ body.present .cv{display:block}
 @keyframes floatup{to{transform:translateY(-120vh) rotate(30deg)}}
 #tasks{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:48;display:flex;align-items:center;justify-content:center;padding:16px}
 #tasks.hidden{display:none}
+#para{position:fixed;inset:0;z-index:58;overflow:hidden;background:linear-gradient(180deg,#fbcfe8 0%,#fde2e4 18%,#bae6fd 45%,#bbf7d0 60%);user-select:none}
+#para.hidden{display:none}
+.psky{position:absolute;inset:0}
+.psun{position:absolute;right:14%;top:8%;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#fff7ae 0%,#fde68a 45%,rgba(253,230,138,0) 72%);animation:psun 6s ease-in-out infinite}
+@keyframes psun{50%{transform:scale(1.08)}}
+.pcl{position:absolute;height:46px;border-radius:40px;background:rgba(255,255,255,.85);filter:blur(1px);animation:pcl linear infinite}
+.pcl::before,.pcl::after{content:'';position:absolute;background:inherit;border-radius:50%}
+.pcl::before{width:60px;height:60px;left:22px;top:-28px}.pcl::after{width:46px;height:46px;left:70px;top:-18px}
+.pcl.c1{width:170px;top:12%;animation-duration:90s;animation-delay:-20s}.pcl.c2{width:130px;top:22%;animation-duration:120s;animation-delay:-70s;opacity:.8}.pcl.c3{width:200px;top:6%;animation-duration:150s;animation-delay:-110s;opacity:.7}
+@keyframes pcl{from{left:-260px}to{left:110%}}
+.pmt{position:absolute;left:0;right:0;top:28%;width:100%;height:28%}
+.pmeadow{position:absolute;left:0;right:0;top:54%;bottom:0;background:linear-gradient(180deg,#4ade80 0%,#86efac 35%,#bbf7d0 100%)}
+.priver{position:absolute;left:-5%;right:-5%;top:62%;height:30px;background:linear-gradient(90deg,rgba(125,211,252,.0),rgba(125,211,252,.85) 20%,rgba(186,230,253,.9) 50%,rgba(125,211,252,.85) 80%,rgba(125,211,252,0));transform:rotate(-2deg);border-radius:50%;box-shadow:0 0 18px rgba(255,255,255,.7) inset}
+.pfall{position:absolute;left:47%;top:34%;width:26px;height:24%;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.9));border-radius:12px;overflow:hidden}
+.pfall i{position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(255,255,255,0) 0 10px,rgba(186,230,253,.8) 10px 18px);animation:pfall .6s linear infinite}
+@keyframes pfall{to{background-position:0 18px}}
+.ptree{position:absolute;bottom:20%;width:180px;height:260px;transform-origin:bottom center;z-index:40;pointer-events:none}
+.ptree i{position:absolute;left:80px;bottom:0;width:22px;height:140px;background:linear-gradient(90deg,#78350f,#a16207);border-radius:8px}
+.ptree b{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fce7f3,#f9a8d4 60%,#f472b6)}
+.ptree b:nth-of-type(1){width:130px;height:110px;left:25px;top:10px}.ptree b:nth-of-type(2){width:100px;height:90px;left:-5px;top:60px}.ptree b:nth-of-type(3){width:110px;height:95px;left:80px;top:55px}.ptree b:nth-of-type(4){width:80px;height:70px;left:55px;top:-15px}
+.ppet{position:absolute;inset:0;pointer-events:none;z-index:95}
+.ppet i{position:absolute;top:-30px;font-style:normal;animation:ppet linear infinite;opacity:.85}
+@keyframes ppet{to{transform:translate(-120px,110vh) rotate(540deg)}}
+.pbeasts{position:absolute;inset:0}
+.pb{position:absolute;transform:translateX(-50%);animation:pwalk ease-in-out infinite alternate}
+@keyframes pwalk{from{margin-left:calc(var(--d) * -1)}to{margin-left:var(--d)}}
+.pbi{animation:pbob 3s ease-in-out infinite;filter:drop-shadow(0 8px 6px rgba(0,0,0,.18))}
+.pbi img{width:100%;height:100%;object-fit:contain}
+@keyframes pbob{50%{transform:translateY(-10px)}}
+.pbl{display:block;text-align:center;font-size:12px;font-weight:800;color:#065f46;background:rgba(255,255,255,.8);border-radius:10px;padding:1px 8px;margin-top:-6px;white-space:nowrap}
+.phead{position:absolute;left:0;right:0;top:3%;text-align:center;z-index:96;color:#831843;text-shadow:0 2px 0 #fff}
+.phead h1{margin:0;font-size:54px;letter-spacing:6px}
+.phead div{font-size:20px;font-weight:800}
+.pstones{position:absolute;left:0;right:0;bottom:2.5%;z-index:97;text-align:center}
+.psthint{display:inline-block;font-size:17px;font-weight:800;color:#065f46;background:rgba(255,255,255,.85);border-radius:14px;padding:2px 14px;margin-bottom:8px}
+.pstrow{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;padding:0 20px}
+.pst{position:relative;width:96px;height:62px;border:0;cursor:pointer;border-radius:48% 52% 45% 55%/60% 58% 42% 40%;background:radial-gradient(ellipse at 35% 30%,#f8fafc,#cbd5e1 55%,#94a3b8);box-shadow:0 0 18px 4px var(--sc),0 6px 0 rgba(0,0,0,.18),inset 0 -6px 10px rgba(0,0,0,.12);animation:pglow 2.4s ease-in-out infinite;transition:transform .15s;font-family:inherit}
+.pst:hover{transform:translateY(-6px) scale(1.08)}
+.pst span{font-size:18px;font-weight:900;color:#334155;text-shadow:0 1px 0 #fff}
+.pst.cur::after{content:'目前';position:absolute;top:-12px;right:-6px;background:#16a34a;color:#fff;font-size:11px;font-weight:900;border-radius:8px;padding:0 6px}
+@keyframes pglow{50%{box-shadow:0 0 30px 10px var(--sc),0 6px 0 rgba(0,0,0,.18),inset 0 -6px 10px rgba(0,0,0,.12)}}
+.px{position:absolute;right:18px;top:14px;z-index:98;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:20px;cursor:pointer}
 .modal.wide{width:min(1100px,96vw);max-width:96vw}
 .semsel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#eef2ff}
 .semprint table{width:100%;border-collapse:collapse;font-size:11pt}.semprint th,.semprint td{border:1px solid #94a3b8;padding:3px 5px;text-align:center}.semprint td.l{text-align:left}.semprint .hot{background:#ede9fe;font-weight:700}
@@ -908,7 +950,7 @@ tr.scrow:hover td{background:#f8fafc}
   </div>
 </div>
 <div id="draw" class="hidden"></div>
-<div id="att" class="hidden"></div><div id="tasks" class="hidden"></div><div id="cards" class="hidden"></div>
+<div id="att" class="hidden"></div><div id="tasks" class="hidden"></div><div id="cards" class="hidden"></div><div id="para" class="hidden"></div>
 <div id="box" class="hidden"></div>
 <div id="clean" class="hidden"></div>
 <div id="bye" class="hidden"></div>
@@ -938,7 +980,7 @@ function setPhoto(cid,no,data){const k=phKey(cid,no);photoCache[k]=data;if(!stor
 function isTablet(){try{return matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>1&&/Macintosh|iPad|Android/.test(navigator.userAgent));}catch(e){return false;}}
 function TV(){let v=null;try{v=localStorage.getItem('cog_tv');}catch(e){}return v==null?isTablet():v==='1';}
 function setTV(on){try{localStorage.setItem('cog_tv',on?'1':'0');}catch(e){}}
-const DEF_SET={warnSfx:true,graceConfirm:true,limit:3,recoverMin:10,interval:5,perInterval:2,goal:30,photoOnLimit:true,
+const DEF_SET={paradise:true,warnSfx:true,graceConfirm:true,limit:3,recoverMin:10,interval:5,perInterval:2,goal:30,photoOnLimit:true,
   limitMsg:'請下課來找老師聊聊 🙂',reward:'全班獎勵時間！',star:true,dropFruit:true,lessonApples:10,graceMin:15};
 const DEF_SHOP=[
   {icon:'🎵',name:'下課前聽一首全班選的歌',cost:1},
@@ -1873,7 +1915,7 @@ function closeClean(){$('#clean').classList.add('hidden');}
 function settleClean(){
   const c=cur();if(!c){closeClean();return;}const it=cleanItems(),act=[1,2,3,4,5].filter(g=>c.students.some(s=>s.group===g));
   const fail=act.filter(g=>!it.every((x,i)=>CL.done[g+'_'+i]));
-  const bye=()=>{};
+  const bye=()=>{if(S.settings.paradise!==false)setTimeout(openParadise,300);};
   if(CL.settled||!Object.keys(CL.done).length&&!CL.forceAsk){closeClean();if(CL.settled)bye();return;}
   if(!fail.length){CL.settled=true;closeClean();bye();return;}
   closeClean();
@@ -2278,7 +2320,7 @@ function archClass(c){
   const gb={};[1,2,3,4,5].forEach(g=>{const b=c.guard&&c.guard[g];gb[g]=b?{type:b.type,stage:b.stage,done:b.done||0}:null;});
   const full={lessons:c.lessons||[],att:c.att||{},tasks:c.tasks||[]},sum={};
   studs.forEach(s=>{sum[s.no]=studentSum(full,s.no);});
-  return {id:c.id,name:c.name,students:studs,sum:sum,nLessons:(c.lessons||[]).length,nBeasts:(c.beastLog||[]).length,nBox:(c.boxLog||[]).length,baskets:c.baskets||0,energy:c.energy||0,groupPts:c.groupPts||{},guard:gb};
+  return {id:c.id,name:c.name,students:studs,sum:sum,beastList:(c.beastLog||[]).map(x=>({type:x.type,g:x.g,t:x.t})),nLessons:(c.lessons||[]).length,nBeasts:(c.beastLog||[]).length,nBox:(c.boxLog||[]).length,baskets:c.baskets||0,energy:c.energy||0,groupPts:c.groupPts||{},guard:gb};
 }
 function archClassFull(c){return Object.assign(archClass(c),{lessons:c.lessons||[],bonusLog:c.bonusLog||[],att:c.att||{},tasks:c.tasks||[],boxLog:c.boxLog||[],beastLog:c.beastLog||[],redeems:c.redeems||[],roles:c.roles||{}});}
 function resetClassForNewSem(c,clearRoles){
@@ -2379,6 +2421,36 @@ document.addEventListener('click',e=>{
   else if(a==='exp'&&x)downloadJSON(x,'學期存檔_'+x.y+x.s+'.json');
   else if(a==='del'&&x)confirmBox('刪除 '+archLabel(x)+' 的存檔？','刪除後無法復原，建議先下載一份。','刪除',()=>{S.archives=A.filter(k=>k!==x);if(S.viewSem===x.id)S.viewSem='cur';save();renderView();},true);
 });
+
+/* ---------- 🌸 神獸桃源 ---------- */
+function hashN(s){let h=2166136261;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0)/4294967296;}
+const STONE_COL=['#f472b6','#60a5fa','#34d399','#fbbf24','#a78bfa','#fb923c','#22d3ee','#f87171','#a3e635','#e879f9','#2dd4bf','#facc15'];
+function paraBeasts(){const L=[];S.classes.forEach(c=>(c.beastLog||[]).forEach(x=>{if(BEASTS[x.type]&&x.type!=='random')L.push({type:x.type,g:x.g,t:x.t||0,cls:c.name});}));
+  (S.archives||[]).forEach(a=>a.classes.forEach(k=>(k.beastList||[]).forEach(x=>{if(BEASTS[x.type])L.push(Object.assign({cls:k.name},x));})));
+  L.sort((a,b)=>b.t-a.t);return L.slice(0,36);}
+function openParadise(){
+  const L=paraBeasts();let bh='';
+  const rows=L.length>24?4:L.length>10?3:2,cols=Math.max(1,Math.ceil(L.length/rows)),slots=[];
+  for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)slots.push([r,k]);slots.sort((a,b)=>hashN(a+'s')-hashN(b+'s'));
+  L.forEach((x,i)=>{const r1=hashN(x.t+'a'+i),r2=hashN(x.t+'b'+i),r3=hashN(x.t+'c'+i),sl=slots[i];
+    const top=50+(sl[0]+r2*.5)*(22/rows),left=8+(sl[1]+.2+r1*.6)*(84/cols),sz=Math.round(80+(top-52)*2.6),dur=(14+r3*14).toFixed(1),dist=Math.round(20+r3*Math.min(60,600/cols)),B=BEASTS[x.type];
+    bh+='<div class="pb" style="left:'+left+'%;top:'+top+'%;z-index:'+Math.round(top)+';--d:'+dist+'px;animation-duration:'+dur+'s;animation-delay:-'+(r1*dur).toFixed(1)+'s"><div class="pbi" style="width:'+sz+'px;height:'+sz+'px;animation-delay:-'+(r2*3).toFixed(1)+'s">'+B.st[4]+'</div><span class="pbl">'+esc(x.cls)+' 第'+x.g+'組</span></div>';});
+  let pet='';for(let i=0;i<22;i++)pet+='<i style="left:'+(Math.random()*100)+'%;animation-delay:-'+(Math.random()*12).toFixed(1)+'s;animation-duration:'+(8+Math.random()*8).toFixed(1)+'s;font-size:'+(14+Math.random()*16)+'px">🌸</i>';
+  const tree=(x,s)=>'<div class="ptree" style="left:'+x+'%;transform:scale('+s+')"><i></i><b></b><b></b><b></b><b></b></div>';
+  const stones=S.classes.map((c,i)=>'<button class="pst'+(c.id===S.cur?' cur':'')+'" data-pst="'+c.id+'" style="--sc:'+STONE_COL[i%STONE_COL.length]+';animation-delay:-'+(i*0.37).toFixed(2)+'s"><span>'+esc(c.name)+'</span></button>').join('');
+  $('#para').innerHTML='<div class="psky"><div class="psun"></div><div class="pcl c1"></div><div class="pcl c2"></div><div class="pcl c3"></div></div>'+
+    '<svg class="pmt" viewBox="0 0 1600 400" preserveAspectRatio="none"><path d="M0 260 L120 150 L230 220 L360 90 L480 200 L600 120 L720 210 L860 70 L990 200 L1120 110 L1250 210 L1380 120 L1500 190 L1600 140 L1600 400 L0 400Z" fill="#a5b4fc" opacity=".55"/><path d="M0 300 L150 200 L300 270 L440 170 L600 280 L760 190 L920 290 L1080 180 L1240 270 L1400 200 L1600 260 L1600 400 L0 400Z" fill="#86efac" opacity=".75"/><path d="M0 340 Q400 290 800 330 T1600 320 L1600 400 L0 400Z" fill="#4ade80"/></svg>'+
+    '<div class="pmeadow"></div><div class="priver"></div>'+tree(3,1.1)+tree(16,.8)+tree(83,1)+tree(93,.75)+
+    '<div class="ppet">'+pet+'</div><div class="pbeasts">'+bh+'</div>'+
+    '<div class="phead"><h1>🌸 神獸桃源</h1><div>'+(L.length?'這裡住著各班一起養大、回到天上的 <b>'+L.length+'</b> 隻神獸':'神獸養大、送回天上之後，就會住進這裡喔！')+'</div></div>'+
+    '<div class="pstones"><div class="psthint">✨ 點一顆班級石頭，前往那一班的上課畫面</div><div class="pstrow">'+stones+'</div></div>'+
+    '<button class="px" data-pst="__close">✕</button>';
+  $('#para').classList.remove('hidden');ensureAudio();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,0.5,'sine',0.12),i*180));
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-pst2]')){openParadise();return;}const b=e.target.closest('#para [data-pst]');if(!b)return;const id=b.dataset.pst;
+  $('#para').classList.add('hidden');$('#para').innerHTML='';
+  if(id==='__close')return;
+  if(id!==S.cur){S.cur=id;save();}view='class';renderAll();ensureAudio();tone(1046,0.15,'triangle',0.2);const c=cur();if(c)toast('🪨 來到 '+c.name+' 的教室');});
 
 /* ---------- 缺考・缺交作業 ---------- */
 const TK={exam:{icon:'📝',name:'考試',miss:'缺考',done:'已補考'},hw:{icon:'📄',name:'作業',miss:'缺交',done:'已補交'}};
@@ -2540,7 +2612,7 @@ function renderDex(){
   log.forEach(x=>cnt[x.type]=(cnt[x.type]||0)+1);
   if(c)for(let g=1;g<=5;g++){const b=c.guard&&c.guard[g];if(b&&c.students.some(s=>s.group===g))(now[b.type]=now[b.type]||[]).push({g:g,st:b.stage});}
   const keys=Object.keys(BEASTS).filter(k=>k!=='random'),got=keys.filter(k=>cnt[k]).length;
-  let h='<div class="dexwrap"><div class="dexhead"><div><h2>📖 神獸圖鑑</h2><div class="small">每一種守護獸從神秘蛋到神獸的五種型態。點選卡片可以放大看。</div></div>'+
+  let h='<div class="dexwrap"><div class="dexhead"><div><h2>📖 神獸圖鑑 <button class="btn pri" data-pst2="1" style="font-size:16px;vertical-align:middle">🌸 前往神獸桃源</button></h2><div class="small">每一種守護獸從神秘蛋到神獸的五種型態。點選卡片可以放大看。</div></div>'+
     (c?'<div class="dexprog">'+esc(c.name)+' 已培育 <b>'+got+'</b> / '+keys.length+' 種神獸<div class="dexbar"><i style="width:'+(got/keys.length*100)+'%"></i></div></div>':'')+'</div>';
   ['學校神獸','東方神獸','異國神話','水系神獸','星月神獸'].forEach(gr=>{
     h+='<h3 class="dexgr">'+{學校神獸:'🏫 學校神獸',東方神獸:'🏮 東方神獸',異國神話:'🌍 異國神話',水系神獸:'💧 水系神獸',星月神獸:'🌙 星月神獸',天空:'☁️ 天空',森林:'🌲 森林',海洋:'🌊 海洋',遠古:'🦴 遠古'}[gr]+'</h3><div class="dexgrid">';
@@ -2943,7 +3015,7 @@ function renderSettings(){
     num('recoverMin','連續沒被記多久回復一格（0＝不回復）',0,40,'分鐘')+
     num('interval','多久結算一次小組星星與全班能量',1,20,'分鐘')+
     num('graceMin','按下課後，還可以補記秩序幾分鐘（0＝不能補記）',0,60,'分鐘')+num('lessonApples','每節課一開始，樹上有幾顆蘋果',1,20,'顆')+chk('dropFruit','有人超過提醒次數時，也自動掉一顆蘋果')+
-    chk('photoOnLimit','超過次數時在大螢幕顯示照片')+chk('graceConfirm','下課後點座位補記，要先確認（避免學生不小心點到）')+chk('warnSfx','提醒和扣分時播放音效')+
+    chk('photoOnLimit','超過次數時在大螢幕顯示照片')+chk('paradise','下課整理完成後，進入「神獸桃源」選下一個班')+chk('graceConfirm','下課後點座位補記，要先確認（避免學生不小心點到）')+chk('warnSfx','提醒和扣分時播放音效')+
     chk('star','下課時顯示「今日安靜之星」')+chk('drawPhoto','抽籤結果顯示學生照片')+
     txt('limitMsg','照片下方的文字')+
     '</div><div class="small" style="margin-top:12px">以一堂 40 分鐘、每 5 分鐘結算一次來算，果子目標和長果子門檻是每個班分開設定的，請看下面的「各班果樹設定」。</div></div>'+
