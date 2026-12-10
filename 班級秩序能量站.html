@@ -897,7 +897,7 @@ tr.scrow:hover td{background:#f8fafc}
 
 <div id="pbar"><span id="ptimer"></span><button class="tbtn" id="pLesson"></button><button class="tbtn" id="pDraw">🎲</button><button class="tbtn" id="pTimer">⏱️</button><button class="tbtn" id="pUndo">↶ 復原</button><button class="tbtn" id="pTV" title="切換老師／學生視角">🔄 視角</button><button class="tbtn" id="pExit">✕ 離開全螢幕</button></div>
 <div id="tw" class="hidden">
-  <div class="twh" id="twh"><span class="twt">⏱️ 倒數計時</span><span class="twmini" id="twmini"></span><button id="twBig" title="超大顯示">⤢</button><button id="twMin" title="縮小成小標籤">—</button><button id="twClose" title="關閉">✕</button></div>
+  <div class="twh" id="twh"><span class="twt">⏱️ 倒數計時</span><span class="twmini" id="twmini"></span><button id="twBig" aria-label="超大顯示">⤢</button><button id="twMin" aria-label="縮小成小標籤">—</button><button id="twClose" aria-label="關閉">✕</button></div>
   <div class="twbody">
     <div class="twd" id="twd">03:00</div>
     <div class="twbar"><div id="twfill"></div></div>
@@ -2254,7 +2254,7 @@ $('#pDraw').addEventListener('click',openDraw);
 const MQ_TPL=['現在是改第 {頁} 頁的譜的時間 ✏️','現在是寫第 {頁} 頁譜的時間 📝','現在是寫第 {頁} 頁的譜的時間 ✍️','請翻開課本第 {頁} 頁 📖','請拿出直笛，準備練習 🎵','安靜練習時間，請專心 🤫','分組討論時間，請小聲說話 🗣️','收拾用品，準備下課 🧹'];
 let mqDraft=null;
 function marqueeHTML(){const m=S.marquee;if(!m||!m.on||!m.text)return '';const len=[...m.text].length,dur=Math.max(8,Math.round((1650+44*len)/170));
-  return '<div class="mqbar"><div class="mqtrack"><span class="mqtext" style="animation-duration:'+dur+'s;animation-delay:-'+(((Date.now()-(m.t||0))/1000)%dur).toFixed(2)+'s">📢 '+esc(m.text)+'</span></div><button class="mqx" data-mq="off" title="關閉跑馬燈">✕</button></div>';}
+  return '<div class="mqbar"><div class="mqtrack"><span class="mqtext" style="animation-duration:'+dur+'s;animation-delay:-'+(((Date.now()-(m.t||0))/1000)%dur).toFixed(2)+'s">📢 '+esc(m.text)+'</span></div><button class="mqx" data-mq="off" aria-label="關閉跑馬燈">✕</button></div>';}
 function openMarquee(){const m=S.marquee||{};mqDraft={text:m.text||'',page:m.page||''};renderMarqueeModal();}
 function renderMarqueeModal(){const d=mqDraft;
   modal('<h2>📢 跑馬燈</h2><div class="mqform"><label class="mqrow"><b>頁數</b><input type="number" id="mqPage" min="1" max="999" value="'+esc(String(d.page||''))+'" placeholder="例如 29" style="width:110px"><span class="small">按下面的範本，會自動填入頁數</span></label>'+
