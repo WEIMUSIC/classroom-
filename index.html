@@ -657,6 +657,7 @@ body.present .cv{display:block}
 @keyframes floatup{to{transform:translateY(-120vh) rotate(30deg)}}
 #tasks{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:48;display:flex;align-items:center;justify-content:center;padding:16px}
 #tasks.hidden{display:none}
+.extranews{margin-top:10px;background:#ecfdf5;border:3px solid #34d399;border-radius:14px;padding:8px 14px;font-size:22px;font-weight:800;color:#065f46;line-height:1.6}
 #farmMenu{position:fixed;z-index:70;width:240px;background:#fff;border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:8px;display:flex;flex-direction:column;gap:6px;animation:pop .2s}
 #farmMenu::before{content:'';position:absolute;top:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#fff}
 #farmMenu button{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;align-items:center;text-align:left;border:0;background:#f8fafc;border-radius:12px;padding:8px 10px;cursor:pointer;font-family:inherit;color:#1f2a44}
@@ -993,7 +994,7 @@ function setPhoto(cid,no,data){const k=phKey(cid,no);photoCache[k]=data;if(!stor
 function isTablet(){try{return matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>1&&/Macintosh|iPad|Android/.test(navigator.userAgent));}catch(e){return false;}}
 function TV(){let v=null;try{v=localStorage.getItem('cog_tv');}catch(e){}return v==null?isTablet():v==='1';}
 function setTV(on){try{localStorage.setItem('cog_tv',on?'1':'0');}catch(e){}}
-const DEF_SET={paradise:true,warnSfx:true,graceConfirm:true,limit:3,recoverMin:10,interval:5,perInterval:2,goal:30,photoOnLimit:true,
+const DEF_SET={goalOn:true,goalPts:6,impOn:true,impMin:2,paradise:true,warnSfx:true,graceConfirm:true,limit:3,recoverMin:10,interval:5,perInterval:2,goal:30,photoOnLimit:true,
   limitMsg:'請下課來找老師聊聊 🙂',reward:'全班獎勵時間！',star:true,dropFruit:true,lessonApples:10,graceMin:15};
 const DEF_SHOP=[
   {icon:'🎵',name:'下課前聽一首全班選的歌',cost:1},
@@ -1288,7 +1289,13 @@ function endLesson(){
     const top=[],award={};
     if(best>0){const act=[1,2,3,4,5].filter(g=>c.students.some(s=>s.group===g)),vals=act.map(g=>gs[g]||0),mn=Math.min(...vals),ra=rankAward();
       act.forEach(g=>{const v=gs[g]||0,rank=act.filter(h=>(gs[h]||0)>v).length;let n=(mn<best&&v===mn)?ra[4]:ra[Math.min(rank,3)];if(v===best)top.push(g);award[g]=n;c.groupPts[g]=(c.groupPts[g]||0)+n;});}
-    const LREC={start:ses.start,end:now,totals:ses.totals,gScore:gs,top:top,award:award,gLog:ses.gLog||[],bLog:ses.bLog||[],mLog:ses.mLog||[],aLog:ses.aLog||[],rev:REV,att:JSON.parse(JSON.stringify((c.att||{})[isoDay(new Date(ses.start))]||null))};c.lessons.push(LREC);
+    const extra={goal:[],imp:[],th:+S.settings.goalPts||6,impD:{}};
+    {const act=[1,2,3,4,5].filter(g=>c.students.some(s=>s.group===g));
+     if(S.settings.goalOn){act.forEach(g=>{if((gs[g]||0)>=extra.th){extra.goal.push(g);c.groupPts[g]=(c.groupPts[g]||0)+1;}});}
+     if(S.settings.impOn){const past=c.lessons.slice(-3),minD=+S.settings.impMin||2;
+       if(past.length>=2){const d={};act.forEach(g=>{const ps=past.map(l=>(l.gScore||{})[g]||0),avg=ps.reduce((a,b)=>a+b,0)/ps.length;d[g]=(gs[g]||0)-avg;});
+         const mx=Math.max(...act.map(g=>d[g]));if(mx>=minD)act.forEach(g=>{if(Math.abs(d[g]-mx)<0.01){extra.imp.push(g);extra.impD[g]=Math.round(d[g]*10)/10;c.groupPts[g]=(c.groupPts[g]||0)+1;}});}}}
+    const LREC={start:ses.start,end:now,totals:ses.totals,gScore:gs,top:top,award:award,gLog:ses.gLog||[],bLog:ses.bLog||[],mLog:ses.mLog||[],aLog:ses.aLog||[],rev:REV,extra:extra,att:JSON.parse(JSON.stringify((c.att||{})[isoDay(new Date(ses.start))]||null))};c.lessons.push(LREC);
     if(c.lessons.length>80)c.lessons=c.lessons.slice(-80);
     const stars=c.students.filter(s=>!ses.totals[s.no]).sort((a,b)=>a.no-b.no);
     c.graceUndo=[];c.session=null;save();renderAll();
@@ -1297,7 +1304,7 @@ function endLesson(){
     {const act=[1,2,3,4,5].filter(g=>c.students.some(s=>s.group===g));const vals=act.map(g=>gs[g]||0),mn=Math.min(...vals),mx=Math.max(...vals);
      act.forEach(g=>{const b=guard(c,g);if(mx>mn&&(gs[g]||0)===mn){b.lastStreak=(b.lastStreak||0)+1;if(b.lastStreak>=sickN()&&!b.sick){b.sick=true;b.sickWhy='連續 '+sickN()+' 次最後一名';b.lastStreak=0;sick.push(g);}else if(!b.sick&&b.lastStreak===sickN()-1)warn.push(g);}else b.lastStreak=0;});
      save();renderView();}
-    const res={top:top,best:best,gs:gs,sick:sick,warn:warn,award:award,kept:kept,kStart:kStart,acc:c.energy,goal:goalOf(c)};
+    const res={extra:extra,top:top,best:best,gs:gs,sick:sick,warn:warn,award:award,kept:kept,kStart:kStart,acc:c.energy,goal:goalOf(c)};
     askNextPlan(c,()=>{if(S.settings.star)showStars(c,stars,res);else showStars(c,null,res);});
   };
   modal('<h2>要下課了嗎？</h2><div>這節課已經上了 <b>'+mins+'</b> 分鐘。<br>按「下課」會儲存這節課的紀錄'+(S.settings.star?'，並顯示「今日安靜之星」':'')+'。</div>'+
@@ -1330,7 +1337,7 @@ function mark(no){
 function cancelLastLesson(c){
   if(!c||c.session){toast('上課中不能取消上一節');return;}const L=c.lessons[c.lessons.length-1];if(!L){toast('還沒有課堂紀錄');return;}
   const act=[1,2,3,4,5].filter(g=>c.students.some(s=>s.group===g)),sub={};
-  act.forEach(g=>{sub[g]=(L.award&&L.award[g])||0;});(L.bLog||[]).forEach(e=>e.gs.forEach(g=>{sub[g]=(sub[g]||0)+e.n;}));
+  act.forEach(g=>{sub[g]=((L.award&&L.award[g])||0)+(L.extra&&L.extra.goal.includes(g)?1:0)+(L.extra&&L.extra.imp.includes(g)?1:0);});(L.bLog||[]).forEach(e=>e.gs.forEach(g=>{sub[g]=(sub[g]||0)+e.n;}));
   const d=new Date(L.start),hm=t=>{const x=new Date(t);return String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0');};
   const lines=act.filter(g=>sub[g]).map(g=>'第 '+g+' 組 −'+sub[g]+'⭐').join('、');
   confirmBox('取消 '+(d.getMonth()+1)+'/'+d.getDate()+' '+hm(L.start)+'～'+hm(L.end)+' 這節課？',
@@ -1420,7 +1427,8 @@ function showStars(c,stars,res){
       if(lastG.length)h+='<div class="bhalf cheer"><div class="bt">💪 加油小組</div><div class="bw">'+lastG.map(g=>{const G=LAYOUT[g-1];return '<span class="bg" style="background:'+G.circ+'">第 '+g+' 組</span>';}).join('')+'</div><div class="bd">'+mnv+' 分，下節課一起加油！</div></div>';
       h+='</div>';
     }else h+='<div class="bt">🏆 本節最佳小組</div><div class="bd">這節課沒有小組得分</div>';
-    h+='<div class="bscore">'+[1,2,3,4,5].filter(g=>c.students.some(s=>s.group===g)).map(g=>'<span style="background:'+LAYOUT[g-1].color+';border-color:'+LAYOUT[g-1].fl+'"><i>第 '+g+' 組</i><b>'+(res.gs[g]||0)+'<small> 分</small></b>'+(res.award&&res.award[g]!=null?'<em class="aw">+'+res.award[g]+' ⭐</em>':'')+'<u>共 ⭐ '+(c.groupPts[g]||0)+'</u></span>').join('')+'</div>'+
+    h+='<div class="bscore">'+[1,2,3,4,5].filter(g=>c.students.some(s=>s.group===g)).map(g=>'<span style="background:'+LAYOUT[g-1].color+';border-color:'+LAYOUT[g-1].fl+'"><i>第 '+g+' 組</i><b>'+(res.gs[g]||0)+'<small> 分</small></b>'+(res.award&&res.award[g]!=null?'<em class="aw">+'+(res.award[g]+(res.extra&&res.extra.goal.includes(g)?1:0)+(res.extra&&res.extra.imp.includes(g)?1:0))+' ⭐</em>':'')+'<u>共 ⭐ '+(c.groupPts[g]||0)+'</u></span>').join('')+'</div>'+
+      (res.extra&&(res.extra.goal.length||res.extra.imp.length)?'<div class="extranews">'+(res.extra.goal.length?'<div>🎯 <b>達標獎</b>：第 '+res.extra.goal.join('、')+' 組 本節達到 '+res.extra.th+' 分，各 +1 ⭐</div>':'')+(res.extra.imp.length?'<div>📈 <b>進步獎</b>：第 '+res.extra.imp.join('、')+' 組 比前幾節平均多了 '+res.extra.impD[res.extra.imp[0]]+' 分，+1 ⭐ 太棒了！</div>':'')+'</div>':'')+
       (res.kept!=null?'<div class="keptnews">🍎 這節課樹上留下 <b>'+res.kept+'</b> / '+res.kStart+' 顆蘋果，已經放進果園（累積 '+res.acc+' / '+res.goal+'）'+(res.acc>=res.goal?'　🎉 可以收成了！':'')+'</div>':'')+
       (res.sick&&res.sick.length?'<div class="sicknews">'+res.sick.map(g=>{const b=guard(c,g);return '🤒 第 '+g+' 組連續 '+sickN()+' 次最後一名，守護獸'+BEASTS[b.type].name+'生病了！需要 ⭐'+healCost(c)+' 才能治好。';}).join('<br>')+'</div>':'')+
       (res.warn&&res.warn.length?'<div class="warnnews">⚠️ 第 '+res.warn.join('、')+' 組已經連續 '+(sickN()-1)+' 次最後一名，下次再最後一名，守護獸就會生病喔！</div>':'')+'</div>';
@@ -3031,6 +3039,8 @@ function renderSettings(){
   const txt=(k,label)=>'<label class="wide">'+label+'<input type="text" data-k="'+k+'" value="'+esc(st[k])+'"></label>';
   $('#view-settings').innerHTML='<div class="panel"><h2>⚙️ 規則設定（所有班級共用）</h2><div class="setgrid">'+
     num('limit','一堂課最多提醒次數（超過就顯示照片）',1,10,'次')+
+    chk('goalOn','🎯 達標獎：本節分數達到門檻的組，各 +1 ⭐（不用跟別組比）')+num('goalPts','　達標門檻',1,50,'分')+
+    chk('impOn','📈 進步獎：本節分數比自己前 3 節平均進步最多的組 +1 ⭐')+num('impMin','　至少要進步',1,20,'分')+
     num('recoverMin','連續沒被記多久回復一格（0＝不回復）',0,40,'分鐘')+
     num('interval','多久結算一次小組星星與全班能量',1,20,'分鐘')+
     num('graceMin','按下課後，還可以補記秩序幾分鐘（0＝不能補記）',0,60,'分鐘')+num('lessonApples','每節課一開始，樹上有幾顆蘋果',1,20,'顆')+chk('dropFruit','有人超過提醒次數時，也自動掉一顆蘋果')+
