@@ -2443,9 +2443,11 @@ function paraBeasts(){const L=[];S.classes.forEach(c=>(c.beastLog||[]).forEach(x
   (S.archives||[]).forEach(a=>a.classes.forEach(k=>(k.beastList||[]).forEach(x=>{if(BEASTS[x.type])L.push(Object.assign({cls:k.name},x));})));
   L.sort((a,b)=>b.t-a.t);return L.slice(0,36);}
 const HABITAT={sky:['phoenix','pegasus','griffin','owl','moonbeast','dragon'],forest:['maimai','qilin','tiger','fox','chimera','airavata'],water:['whale','octopus','platypus','leviathan','turtle'],ice:['penguin','fenrir'],lava:['cerberus']};
-const ZONE={sky:{x:[6,94],y:[21,36],sz:[12,14]},forest:{x:[34,60],y:[60,80],sz:[11,15]},water:{x:[64,86],y:[61,72],sz:[11,13]},ice:{x:[4,27],y:[62,80],sz:[11,15]},lava:{x:[80,96],y:[79,86],sz:[12,14]}};
+const ZONE={sky:{x:[6,94],y:[30,44],sz:[9.5,11]},forest:{x:[34,60],y:[60,80],sz:[9,12]},water:{x:[64,86],y:[61,72],sz:[9,10.5]},ice:{x:[4,27],y:[62,80],sz:[9,12]},lava:{x:[80,96],y:[79,86],sz:[9.5,11]}};
 function habOf(t){for(const k in HABITAT)if(HABITAT[k].includes(t))return k;return 'forest';}
 function openParadise(){
+  const vh=window.innerHeight,Hs=Math.max(vh,window.innerWidth*0.5625),cropT=Hs-vh,visY=f=>(cropT+f*vh)/Hs*100;
+  ZONE.sky.y=[Math.max(visY(0.22),26),Math.max(visY(0.40),40)];
   const L=paraBeasts(),byZ={};L.forEach(x=>{const z=habOf(x.type);(byZ[z]=byZ[z]||[]).push(x);});
   let bh='';
   for(const z in byZ){const Z=ZONE[z],arr=byZ[z],n=arr.length,rows=n>8?3:n>3?2:1,cols=Math.ceil(n/rows),slots=[];
