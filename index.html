@@ -657,6 +657,10 @@ body.present .cv{display:block}
 @keyframes floatup{to{transform:translateY(-120vh) rotate(30deg)}}
 #tasks{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:48;display:flex;align-items:center;justify-content:center;padding:16px}
 #tasks.hidden{display:none}
+.rkgrid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:8px 0}
+.rkg{width:130px;height:130px;border-radius:50%;border:5px solid var(--c);background:var(--b);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;color:#1f2a44;transition:transform .1s}
+.rkg.on{background:var(--c);color:#fff;transform:scale(1.06);box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.rkn{font-size:22px;font-weight:900}.rkr{font-size:16px;font-weight:800}.rkr.dim{opacity:.5}.rkp{font-size:28px;font-weight:900}
 .extranews{margin-top:10px;background:#ecfdf5;border:3px solid #34d399;border-radius:14px;padding:8px 14px;font-size:22px;font-weight:800;color:#065f46;line-height:1.6}
 #farmMenu{position:fixed;z-index:70;width:240px;background:#fff;border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:8px;display:flex;flex-direction:column;gap:6px;animation:pop .2s}
 #farmMenu::before{content:'';position:absolute;top:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#fff}
@@ -994,7 +998,7 @@ function setPhoto(cid,no,data){const k=phKey(cid,no);photoCache[k]=data;if(!stor
 function isTablet(){try{return matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>1&&/Macintosh|iPad|Android/.test(navigator.userAgent));}catch(e){return false;}}
 function TV(){let v=null;try{v=localStorage.getItem('cog_tv');}catch(e){}return v==null?isTablet():v==='1';}
 function setTV(on){try{localStorage.setItem('cog_tv',on?'1':'0');}catch(e){}}
-const DEF_SET={goalOn:true,goalPts:10,impOn:true,impMin:2,paradise:true,warnSfx:true,graceConfirm:true,limit:3,recoverMin:10,interval:5,perInterval:2,goal:30,photoOnLimit:true,
+const DEF_SET={rankPts:'5,4,3,2,1',goalOn:true,goalPts:10,impOn:true,impMin:2,paradise:true,warnSfx:true,graceConfirm:true,limit:3,recoverMin:10,interval:5,perInterval:2,goal:30,photoOnLimit:true,
   limitMsg:'請下課來找老師聊聊 🙂',reward:'全班獎勵時間！',star:true,dropFruit:true,lessonApples:10,graceMin:15};
 const DEF_SHOP=[
   {icon:'🎵',name:'下課前聽一首全班選的歌',cost:1},
@@ -1194,7 +1198,7 @@ function notesHTML(c){
     (ns.length?ns.map(n=>'<li class="'+(n.done?'done':'')+'"><button class="nck" data-nt="tg" data-id="'+n.id+'">'+(n.done?'✔':'')+'</button><span>'+esc(n.text)+'</span><button class="ndel" data-nt="del" data-id="'+n.id+'" title="刪除">×</button></li>').join(''):'<li class="empty">（還沒有事項）</li>')+
     '</ul><div class="nadd"><input type="text" id="ntIn" placeholder="新增事項…" maxlength="40"><button data-nt="add">＋</button></div>'+
     (ns.some(n=>n.done)?'<button class="nclr" data-nt="clr">清除已完成</button>':'')+
-    '<div class="tools"><button class="toolbtn" data-tool="bonus">🌟 加碼星星</button><button class="toolbtn" data-tool="clean">🧹 下課整理</button><button class="toolbtn" data-tool="draw">🎲 抽籤</button><button class="toolbtn" data-tool="timer" id="sTimer">⏱️ 計時器</button><button class="toolbtn" data-tool="mq">📢 跑馬燈'+(S.marquee&&S.marquee.on?' ●':'')+'</button></div></aside>';
+    '<div class="tools"><button class="toolbtn" data-tool="rank">🏅 名次加分</button><button class="toolbtn" data-tool="bonus">🌟 加碼星星</button><button class="toolbtn" data-tool="clean">🧹 下課整理</button><button class="toolbtn" data-tool="draw">🎲 抽籤</button><button class="toolbtn" data-tool="timer" id="sTimer">⏱️ 計時器</button><button class="toolbtn" data-tool="mq">📢 跑馬燈'+(S.marquee&&S.marquee.on?' ●':'')+'</button></div></aside>';
 }
 function addNote(){const c=cur(),i=$('#ntIn');if(!c||!i)return;const t=i.value.trim();if(!t)return;c.notes=c.notes||[];c.notes.push({id:uid(),text:t,done:false});save();renderClass();const n=$('#ntIn');if(n)n.focus();}
 const gcShow={};
@@ -1364,6 +1368,7 @@ function undo(){
   {const c=cur();if(c&&!c.session&&graceLesson(c)&&(c.graceUndo||[]).length){const L=graceLesson(c),no=c.graceUndo.pop();if(L.mLog)L.mLog.pop();L.totals[no]=Math.max(0,(L.totals[no]||0)-1);if(!L.totals[no])delete L.totals[no];if(L.after&&L.after[no]){L.after[no]--;if(!L.after[no])delete L.after[no];}save();renderClass();toast('已復原 '+no+' 號的補記');return;}}
   const c=cur();if(!c||!c.session||!c.session.undo.length){toast('沒有可以復原的紀錄');return;}
   const ses=c.session,ev=ses.undo.pop();
+  if(ev.type==='rank'){ev.list.forEach(x=>{ses.gScore[x.g]=Math.max(0,(ses.gScore[x.g]||0)-x.d);if(ses.gLog){const k=ses.gLog.map(l=>l.g===x.g&&l.rk).lastIndexOf(true);if(k>=0)ses.gLog.splice(k,1);}});save();renderClass();toast('已復原這次的名次加分');return;}
   if(ev.type==='gs'){if(ses.gLog)ses.gLog.pop();ses.gScore[ev.g]=Math.max(0,(ses.gScore[ev.g]||0)-ev.d);save();renderClass();toast('已復原第 '+ev.g+' 組的'+(ev.d>0?'加分':'扣分'));return;}
   if(ev.dropped){ses.apples=(ses.apples||0)+1;}
   if(ev.type==='apple'){if(ses.aLog)ses.aLog.pop();ses.apples=(ses.apples||0)+1;save();renderClass();toast('🍎 蘋果回到樹上了');return;}
@@ -2480,6 +2485,23 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-pst2]')){openPa
   if(id==='__close')return;
   if(id!==S.cur){S.cur=id;save();}view='class';renderAll();ensureAudio();tone(1046,0.15,'triangle',0.2);const c=cur();if(c)toast('🪨 來到 '+c.name+' 的教室');});
 
+/* ---------- 🏅 名次加分 ---------- */
+let RK=[];
+function openRank(){const c=cur();if(!c)return;if(!c.session){toast('請先按「▶ 開始上課」');return;}RK=[];drawRank();}
+function rankPts(){const a=String(S.settings.rankPts||'5,4,3,2,1').split(/[,，\s]+/).map(Number).filter(x=>!isNaN(x));return i=>a[Math.min(i,a.length-1)]||0;}
+function drawRank(){const c=cur(),act=[1,2,3,4,5].filter(g=>c.students.some(s=>s.group===g)),pts=rankPts(),P=[0,1,2,3,4].map(pts);
+  modal('<h2>🏅 名次加分</h2><div class="small" style="margin-bottom:8px">依照名次<b>依序點選小組</b>：'+P.map((p,i)=>'第 '+(i+1)+' 名 +'+p).join('、')+'（可在「規則設定」修改）。點錯了再點一次可以取消。</div>'+
+    '<div class="rkgrid">'+act.map(g=>{const i=RK.indexOf(g),G=LAYOUT[g-1];return '<button class="rkg'+(i>=0?' on':'')+'" data-rk="'+g+'" style="--c:'+G.circ+';--b:'+G.color+'"><span class="rkn">第 '+g+' 組</span>'+(i>=0?'<span class="rkr">第 '+(i+1)+' 名</span><span class="rkp">+'+pts(i)+'</span>':'<span class="rkr dim">點我</span>')+'</button>';}).join('')+'</div>'+
+    '<div class="acts"><button class="btn" data-act="clr">重新排</button><button class="btn" data-act="x">取消</button><button class="btn pri" data-act="go" style="font-size:20px"'+(RK.length?'':' disabled')+'>✔ 加分（'+RK.length+' 組）</button></div>','rkm',{clr:()=>{RK=[];setTimeout(drawRank,0);},go:()=>{}});}
+document.addEventListener('click',e=>{
+  if(!document.querySelector('#overlay .modal.rkm'))return;
+  const b=e.target.closest('[data-rk]');if(b){e.stopPropagation();const g=+b.dataset.rk,i=RK.indexOf(g);if(i>=0)RK.splice(i,1);else RK.push(g);ensureAudio();tone(660+RK.length*110,0.1,'triangle',0.2);drawRank();return;}
+  const go=e.target.closest('.modal.rkm [data-act="go"]');if(go){e.stopPropagation();e.preventDefault();const c=cur();if(!c||!c.session||!RK.length)return;const ses=c.session;ses.gScore=ses.gScore||{};ses.gLog=ses.gLog||[];const list=[];
+    const pts=rankPts();RK.forEach((g,i)=>{const d=pts(i);if(!d)return;ses.gScore[g]=(ses.gScore[g]||0)+d;ses.gLog.push({t:Date.now(),g:g,d:d,rk:i+1});list.push({g:g,d:d});});
+    ses.undo.push({type:'rank',list:list});if(ses.undo.length>60)ses.undo.shift();save();closeModal();renderClass();ensureAudio();fanfare();
+    toast('🏅 '+list.map(x=>'第'+x.g+'組 +'+x.d).join('　'));list.forEach(x=>{const el=document.getElementById('g'+x.g);if(el)el.classList.add('win');});}
+},true);
+
 /* ---------- 缺考・缺交作業 ---------- */
 const TK={exam:{icon:'📝',name:'考試',miss:'缺考',done:'已補考'},hw:{icon:'📄',name:'作業',miss:'缺交',done:'已補交'}};
 let tkNew={type:'exam',name:'',date:null},tkShowDone=false;
@@ -3040,6 +3062,7 @@ function renderSettings(){
   const txt=(k,label)=>'<label class="wide">'+label+'<input type="text" data-k="'+k+'" value="'+esc(st[k])+'"></label>';
   $('#view-settings').innerHTML='<div class="panel"><h2>⚙️ 規則設定（所有班級共用）</h2><div class="setgrid">'+
     num('limit','一堂課最多提醒次數（超過就顯示照片）',1,10,'次')+
+    txt('rankPts','🏅 名次加分：第 1～5 名各加幾分（用逗號分開）')+
     chk('goalOn','🎯 達標獎：本節分數達到門檻的組，各 +1 ⭐（不用跟別組比）')+num('goalPts','　達標門檻',1,50,'分')+
     chk('impOn','📈 進步獎：本節分數比自己前 3 節平均進步最多的組 +1 ⭐')+num('impMin','　至少要進步',1,20,'分')+
     num('recoverMin','連續沒被記多久回復一格（0＝不回復）',0,40,'分鐘')+
@@ -3155,7 +3178,7 @@ $('#view-class').addEventListener('click',e=>{
     else if(a==='del'){c.notes=c.notes.filter(x=>x.id!==nb.dataset.id);save();renderClass();}
     else if(a==='clr'){c.notes=c.notes.filter(x=>!x.done);save();renderClass();}
     return;}}
-  {const tb=e.target.closest('[data-tool]');if(tb){if(tb.dataset.tool==='mq')openMarquee();else if(tb.dataset.tool==='bonus')bonusStar(0);else if(tb.dataset.tool==='clean')openClean();else if(tb.dataset.tool==='draw')openDraw();else{const w=$('#tw');if(w.classList.contains('hidden'))twToggleOpen();else w.classList.remove('min');}return;}}
+  {const tb=e.target.closest('[data-tool]');if(tb){if(tb.dataset.tool==='rank')openRank();else if(tb.dataset.tool==='mq')openMarquee();else if(tb.dataset.tool==='bonus')bonusStar(0);else if(tb.dataset.tool==='clean')openClean();else if(tb.dataset.tool==='draw')openDraw();else{const w=$('#tw');if(w.classList.contains('hidden'))twToggleOpen();else w.classList.remove('min');}return;}}
   {const bz=e.target.closest('[data-beast]');if(bz&&!editMode){const c=cur(),g=+bz.dataset.beast,key=c.id+'_'+g,tk=talk[key];if(tapEgg(c,g,bz))return;
     if(!c.session&&!(tk&&Date.now()<tk.until)){const pool=quotePool();let q;do{q=pool[Math.floor(Math.random()*pool.length)];}while(pool.length>1&&tk&&q===tk.q);
       talk[key]={q:q,until:Date.now()+8000};ensureAudio();[660,880,990].forEach((f,i)=>setTimeout(()=>tone(f,0.09,'sine',0.12),i*90));renderClass();
