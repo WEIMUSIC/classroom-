@@ -1198,7 +1198,7 @@ function notesHTML(c){
     (ns.length?ns.map(n=>'<li class="'+(n.done?'done':'')+'"><button class="nck" data-nt="tg" data-id="'+n.id+'">'+(n.done?'✔':'')+'</button><span>'+esc(n.text)+'</span><button class="ndel" data-nt="del" data-id="'+n.id+'" title="刪除">×</button></li>').join(''):'<li class="empty">（還沒有事項）</li>')+
     '</ul><div class="nadd"><input type="text" id="ntIn" placeholder="新增事項…" maxlength="40"><button data-nt="add">＋</button></div>'+
     (ns.some(n=>n.done)?'<button class="nclr" data-nt="clr">清除已完成</button>':'')+
-    '<div class="tools"><button class="toolbtn" data-tool="rank">🏅 名次加分</button><button class="toolbtn" data-tool="bonus">🌟 加碼星星</button><button class="toolbtn" data-tool="clean">🧹 下課整理</button><button class="toolbtn" data-tool="draw">🎲 抽籤</button><button class="toolbtn" data-tool="timer" id="sTimer">⏱️ 計時器</button><button class="toolbtn" data-tool="mq">📢 跑馬燈'+(S.marquee&&S.marquee.on?' ●':'')+'</button></div></aside>';
+    '<div class="tools"><button class="toolbtn" data-tool="bonus">🌟 加碼星星</button><button class="toolbtn" data-tool="clean">🧹 下課整理</button><button class="toolbtn" data-tool="draw">🎲 抽籤</button><button class="toolbtn" data-tool="timer" id="sTimer">⏱️ 計時器</button><button class="toolbtn" data-tool="mq">📢 跑馬燈'+(S.marquee&&S.marquee.on?' ●':'')+'</button></div></aside>';
 }
 function addNote(){const c=cur(),i=$('#ntIn');if(!c||!i)return;const t=i.value.trim();if(!t)return;c.notes=c.notes||[];c.notes.push({id:uid(),text:t,done:false});save();renderClass();const n=$('#ntIn');if(n)n.focus();}
 const gcShow={};
@@ -3062,7 +3062,6 @@ function renderSettings(){
   const txt=(k,label)=>'<label class="wide">'+label+'<input type="text" data-k="'+k+'" value="'+esc(st[k])+'"></label>';
   $('#view-settings').innerHTML='<div class="panel"><h2>⚙️ 規則設定（所有班級共用）</h2><div class="setgrid">'+
     num('limit','一堂課最多提醒次數（超過就顯示照片）',1,10,'次')+
-    txt('rankPts','🏅 名次加分：第 1～5 名各加幾分（用逗號分開）')+
     chk('goalOn','🎯 達標獎：本節分數達到門檻的組，各 +1 ⭐（不用跟別組比）')+num('goalPts','　達標門檻',1,50,'分')+
     chk('impOn','📈 進步獎：本節分數比自己前 3 節平均進步最多的組 +1 ⭐')+num('impMin','　至少要進步',1,20,'分')+
     num('recoverMin','連續沒被記多久回復一格（0＝不回復）',0,40,'分鐘')+
