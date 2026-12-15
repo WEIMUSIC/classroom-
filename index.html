@@ -994,7 +994,7 @@ function setPhoto(cid,no,data){const k=phKey(cid,no);photoCache[k]=data;if(!stor
 function isTablet(){try{return matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>1&&/Macintosh|iPad|Android/.test(navigator.userAgent));}catch(e){return false;}}
 function TV(){let v=null;try{v=localStorage.getItem('cog_tv');}catch(e){}return v==null?isTablet():v==='1';}
 function setTV(on){try{localStorage.setItem('cog_tv',on?'1':'0');}catch(e){}}
-const DEF_SET={goalOn:true,goalPts:6,impOn:true,impMin:2,paradise:true,warnSfx:true,graceConfirm:true,limit:3,recoverMin:10,interval:5,perInterval:2,goal:30,photoOnLimit:true,
+const DEF_SET={goalOn:true,goalPts:10,impOn:true,impMin:2,paradise:true,warnSfx:true,graceConfirm:true,limit:3,recoverMin:10,interval:5,perInterval:2,goal:30,photoOnLimit:true,
   limitMsg:'請下課來找老師聊聊 🙂',reward:'全班獎勵時間！',star:true,dropFruit:true,lessonApples:10,graceMin:15};
 const DEF_SHOP=[
   {icon:'🎵',name:'下課前聽一首全班選的歌',cost:1},
@@ -1040,6 +1040,7 @@ function autoGroup(c){c.groups=5;c.seats={};const list=c.students.slice().sort((
 let S=load();
 if(!S||!Array.isArray(S.classes)){S={classes:[],cur:null,settings:{}};const demo=newClass('601（示範）',28,5);S.classes.push(demo);S.cur=demo.id;}
 S.settings=Object.assign({},DEF_SET,S.settings||{});
+if(!S.settings.goalMig10){if(S.settings.goalPts===6)S.settings.goalPts=10;S.settings.goalMig10=true;}
 S.classes.forEach(ensureSeats);if(!Array.isArray(S.shop))S.shop=DEF_SHOP.map(x=>Object.assign({id:uid()},x));
 if(!S.classes.find(c=>c.id===S.cur)&&S.classes.length)S.cur=S.classes[0].id;
 save();
@@ -1289,7 +1290,7 @@ function endLesson(){
     const top=[],award={};
     if(best>0){const act=[1,2,3,4,5].filter(g=>c.students.some(s=>s.group===g)),vals=act.map(g=>gs[g]||0),mn=Math.min(...vals),ra=rankAward();
       act.forEach(g=>{const v=gs[g]||0,rank=act.filter(h=>(gs[h]||0)>v).length;let n=(mn<best&&v===mn)?ra[4]:ra[Math.min(rank,3)];if(v===best)top.push(g);award[g]=n;c.groupPts[g]=(c.groupPts[g]||0)+n;});}
-    const extra={goal:[],imp:[],th:+S.settings.goalPts||6,impD:{}};
+    const extra={goal:[],imp:[],th:+S.settings.goalPts||10,impD:{}};
     {const act=[1,2,3,4,5].filter(g=>c.students.some(s=>s.group===g));
      if(S.settings.goalOn){act.forEach(g=>{if((gs[g]||0)>=extra.th){extra.goal.push(g);c.groupPts[g]=(c.groupPts[g]||0)+1;}});}
      if(S.settings.impOn){const past=c.lessons.slice(-3),minD=+S.settings.impMin||2;
@@ -2743,7 +2744,7 @@ window.addEventListener('focus',cloudPull);
 function snapSave(why){try{const L=JSON.parse(localStorage.getItem('cog_snaps')||'[]');const now=Date.now();if(L.length&&now-L[0].t<3*60000)return;L.unshift({t:now,why:why||'',data:JSON.stringify(S)});while(L.length>4)L.pop();localStorage.setItem('cog_snaps',JSON.stringify(L));}catch(e){try{localStorage.removeItem('cog_snaps');}catch(e2){}}}
 function applyRemote(v,announce){
   try{const ns=JSON.parse(v.data);if(!ns||!Array.isArray(ns.classes))return;snapSave('同步前');
-    CLOUD.applying=true;CLOUD.lastT=v.t;const keepCur=S.cur;S=ns;S.settings=Object.assign({},DEF_SET,S.settings||{});S.classes.forEach(ensureSeats);
+    CLOUD.applying=true;CLOUD.lastT=v.t;const keepCur=S.cur;S=ns;S.settings=Object.assign({},DEF_SET,S.settings||{});if(!S.settings.goalMig10){if(S.settings.goalPts===6)S.settings.goalPts=10;S.settings.goalMig10=true;}S.classes.forEach(ensureSeats);
     if(S.classes.find(c=>c.id===keepCur))S.cur=keepCur;else if(!S.classes.find(c=>c.id===S.cur))S.cur=S.classes.length?S.classes[0].id:null;
     if(store){try{store.setItem(KEY,JSON.stringify(S));}catch(e){}}
     renderAll();CLOUD.applying=false;if(announce)toast('已載入雲端資料');
