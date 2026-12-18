@@ -931,6 +931,43 @@ tr.scrow:hover td{background:#f8fafc}
   .board-side .bt{font-size:17px}
   .attbtn.sm2,.attbtn.sm3{font-size:13px;letter-spacing:-.5px}
 }
+/* 小白板 */
+.wbo{position:absolute;z-index:40;border-radius:12px;box-sizing:border-box}
+.wbo.full{background:#fff;border:4px solid #cbd5e1;box-shadow:0 3px 10px rgba(0,0,0,.18);cursor:zoom-in;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:4px}
+.wbo.full.ing{border-color:#f59e0b}.wbo.full.done{border-color:#3b82f6}
+.wbo.full.ok{border-color:#16a34a;background:#dcfce7}.wbo.full.ng{border-color:#dc2626;background:#fee2e2}
+.wbo .wbn{position:absolute;left:4px;top:1px;font-size:15px;font-weight:800;color:#64748b}
+.wbo .wbk,.wbo.st .wbk{position:absolute;right:2px;top:0;font-style:normal;font-size:18px}
+.wbo.st{pointer-events:none}.wbo.st .wbk{right:-8px;top:-10px;font-size:26px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.wbe{color:#94a3b8;font-size:26px;font-weight:700}
+.wbc{display:flex;flex-direction:column;align-items:center;line-height:1}.wbc b{font-size:52px;color:#1e3a8a}.wbc small{font-size:14px;color:#334155;margin-top:2px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wbt{font-weight:800;color:#0f172a;text-align:center;line-height:1.1;word-break:break-all;max-height:100%;overflow:hidden}
+.wbg{width:100%;height:100%}
+#wbBar{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:960;background:#1e293b;color:#fff;border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:96vw;flex-wrap:wrap;justify-content:center;font-size:16px}
+#wbBar .wbq{display:flex;gap:8px;align-items:center;max-width:420px;overflow:hidden}#wbBar .wbq span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fde68a}#wbBar .wbq em{color:#fca5a5;font-style:normal}
+#wbBar .wbtm{background:#334155;border-radius:10px;padding:4px 10px;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}#wbBar .wbtm.hot{background:#dc2626}#wbBar .wbtm.end{background:#475569;font-size:16px}
+#wbBar .wbcnt b{font-size:20px;color:#86efac}#wbBar .wbcnt small{color:#fcd34d}
+#wbBar button{border:0;border-radius:10px;padding:7px 11px;font-size:15px;font-weight:700;background:#475569;color:#fff;cursor:pointer}#wbBar button.pri{background:#2563eb}#wbBar button.x{background:#7f1d1d}
+#wbOv{position:fixed;inset:0;padding-bottom:70px;box-sizing:border-box;z-index:950;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center}
+.wbbox{position:relative;background:#fff;border-radius:20px;padding:22px 26px;max-width:94vw;max-height:calc(92vh - 70px);overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.wbbox h2{margin:0 0 12px}.wbbox.setup{width:640px}.wbbox.gal{width:96vw}
+.wbclose{position:absolute;right:12px;top:10px;border:0;background:#e2e8f0;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer}
+.wbtypes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}.wbtypes button{border:3px solid #e2e8f0;background:#f8fafc;border-radius:14px;padding:12px 4px;font-size:15px;font-weight:700;cursor:pointer}.wbtypes button i{display:block;font-style:normal;font-size:34px}.wbtypes button.on{border-color:#2563eb;background:#dbeafe}
+.wbl{display:block;margin:10px 0;font-weight:700}.wbl input{display:block;width:100%;box-sizing:border-box;margin-top:4px;font-size:17px;padding:8px 10px;border:2px solid #cbd5e1;border-radius:10px}
+.wbbox .chip{border:2px solid #cbd5e1;background:#fff;border-radius:999px;padding:5px 12px;margin:0 3px;font-size:15px;cursor:pointer;font-weight:700}.wbbox .chip.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.wbopts label{display:flex;align-items:center;gap:8px;margin:5px 0}.wbopts b{width:30px;font-size:22px;color:#1e3a8a}.wbopts input{flex:1;font-size:16px;padding:6px 10px;border:2px solid #cbd5e1;border-radius:10px}
+.wbqr{display:flex;justify-content:center;padding:10px;background:#fff}
+.wbgal{display:flex;flex-direction:column;gap:12px}.wbgrp{border:3px solid;border-radius:16px;padding:8px}.wbgh{display:inline-block;color:#fff;font-weight:800;border-radius:10px;padding:2px 12px;margin-bottom:6px}
+.wbtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.wbtile{background:#fff;border:3px solid #cbd5e1;border-radius:12px;padding:6px;cursor:zoom-in}.wbtile.ing{border-color:#f59e0b}.wbtile.done{border-color:#3b82f6}.wbtile.ok{border-color:#16a34a;background:#dcfce7}.wbtile.ng{border-color:#dc2626;background:#fee2e2}.wbtile.abs{opacity:.45}
+.wbtn{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbtc{height:130px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.wbonec{width:min(80vw,900px);height:min(62vh,640px);display:flex;align-items:center;justify-content:center;border:3px solid #cbd5e1;border-radius:16px;background:#fff}.wbonec.ok{border-color:#16a34a;background:#dcfce7}.wbonec.ng{border-color:#dc2626;background:#fee2e2}
+.wbonec .wbc b{font-size:200px}.wbonec .wbc small{font-size:32px}.wbonec .wbt{font-size:72px!important}
+.wbtc .wbc b{font-size:80px}
+.wbbox.stat{width:760px}.wbsr{display:flex;align-items:center;gap:10px;margin-top:10px;padding:6px 8px;border-radius:12px}.wbsr.key{background:#dcfce7}.wbsr>b{font-size:30px;width:34px;color:#1e3a8a}.wbso{width:150px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wbsb{flex:1;height:30px;background:#f1f5f9;border-radius:8px;overflow:hidden}.wbsb i{display:block;height:100%;background:#60a5fa;border-radius:8px}.wbsr.key .wbsb i{background:#22c55e}.wbsn{width:110px;text-align:right;font-weight:700}
+.wbsw{font-size:13px;color:#64748b;margin-left:52px}
 </style>
 </head>
 <body>
@@ -1205,7 +1242,7 @@ function notesHTML(c){
     (ns.length?ns.map(n=>'<li class="'+(n.done?'done':'')+'"><button class="nck" data-nt="tg" data-id="'+n.id+'">'+(n.done?'✔':'')+'</button><span>'+esc(n.text)+'</span><button class="ndel" data-nt="del" data-id="'+n.id+'" title="刪除">×</button></li>').join(''):'<li class="empty">（還沒有事項）</li>')+
     '</ul><div class="nadd"><input type="text" id="ntIn" placeholder="新增事項…" maxlength="40"><button data-nt="add">＋</button></div>'+
     (ns.some(n=>n.done)?'<button class="nclr" data-nt="clr">清除已完成</button>':'')+
-    '<div class="tools"><button class="toolbtn" data-tool="bonus">🌟 加碼星星</button><button class="toolbtn" data-tool="clean">🧹 下課整理</button><button class="toolbtn" data-tool="draw">🎲 抽籤</button><button class="toolbtn" data-tool="timer" id="sTimer">⏱️ 計時器</button><button class="toolbtn" data-tool="mq">📢 跑馬燈'+(S.marquee&&S.marquee.on?' ●':'')+'</button></div></aside>';
+    '<div class="tools"><button class="toolbtn" data-tool="bonus">🌟 加碼星星</button><button class="toolbtn" data-tool="clean">🧹 下課整理</button><button class="toolbtn" data-tool="draw">🎲 抽籤</button><button class="toolbtn" data-tool="timer" id="sTimer">⏱️ 計時器</button><button class="toolbtn" data-tool="wb">📝 小白板</button><button class="toolbtn" data-tool="mq">📢 跑馬燈'+(S.marquee&&S.marquee.on?' ●':'')+'</button></div></aside>';
 }
 function addNote(){const c=cur(),i=$('#ntIn');if(!c||!i)return;const t=i.value.trim();if(!t)return;c.notes=c.notes||[];c.notes.push({id:uid(),text:t,done:false});save();renderClass();const n=$('#ntIn');if(n)n.focus();}
 const gcShow={};
@@ -3196,7 +3233,7 @@ $('#view-class').addEventListener('click',e=>{
     else if(a==='del'){c.notes=c.notes.filter(x=>x.id!==nb.dataset.id);save();renderClass();}
     else if(a==='clr'){c.notes=c.notes.filter(x=>!x.done);save();renderClass();}
     return;}}
-  {const tb=e.target.closest('[data-tool]');if(tb){if(tb.dataset.tool==='rank')openRank();else if(tb.dataset.tool==='mq')openMarquee();else if(tb.dataset.tool==='bonus')bonusStar(0);else if(tb.dataset.tool==='clean')openClean();else if(tb.dataset.tool==='draw')openDraw();else{const w=$('#tw');if(w.classList.contains('hidden'))twToggleOpen();else w.classList.remove('min');}return;}}
+  {const tb=e.target.closest('[data-tool]');if(tb){if(tb.dataset.tool==='rank')openRank();else if(tb.dataset.tool==='mq')openMarquee();else if(tb.dataset.tool==='bonus')bonusStar(0);else if(tb.dataset.tool==='clean')openClean();else if(tb.dataset.tool==='draw')openDraw();else if(tb.dataset.tool==='wb'){if(wbOn())wbGallery();else wbSetup();}else{const w=$('#tw');if(w.classList.contains('hidden'))twToggleOpen();else w.classList.remove('min');}return;}}
   {const bz=e.target.closest('[data-beast]');if(bz&&!editMode){const c=cur(),g=+bz.dataset.beast,key=c.id+'_'+g,tk=talk[key];if(tapEgg(c,g,bz))return;
     if(!c.session&&!(tk&&Date.now()<tk.until)){const pool=quotePool();let q;do{q=pool[Math.floor(Math.random()*pool.length)];}while(pool.length>1&&tk&&q===tk.q);
       talk[key]={q:q,until:Date.now()+8000};ensureAudio();[660,880,990].forEach((f,i)=>setTimeout(()=>tone(f,0.09,'sine',0.12),i*90));renderClass();
@@ -3269,6 +3306,147 @@ setInterval(()=>{
   S.classes.forEach(c=>{if(c.session){if(CC.on&&(!CLOUD.ready||(c.session.host&&c.session.host!==CLOUD.cid)))return;processRecovery(c,now);processIntervals(c,now);}});
   updateTimer();
 },1000);
+
+function wbStaffSVG(notes,key){
+  let s='<svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block">';
+  for(let i=0;i<5;i++){const y=180+i*60;s+='<line x1="10" x2="990" y1="'+y+'" y2="'+y+'" stroke="#334155" stroke-width="5"/>';}
+  s+='<text x="18" y="452" font-size="330" fill="#334155" font-family="serif">𝄞</text>';
+  (notes||[]).forEach(n=>{const y=420-n.p*30;
+    for(let q=-2;q>=n.p;q-=2)s+='<line x1="'+(n.x-55)+'" x2="'+(n.x+55)+'" y1="'+(420-q*30)+'" y2="'+(420-q*30)+'" stroke="#334155" stroke-width="5"/>';
+    for(let q=10;q<=n.p;q+=2)s+='<line x1="'+(n.x-55)+'" x2="'+(n.x+55)+'" y1="'+(420-q*30)+'" y2="'+(420-q*30)+'" stroke="#334155" stroke-width="5"/>';
+    s+='<ellipse cx="'+n.x+'" cy="'+y+'" rx="36" ry="26" transform="rotate(-20 '+n.x+' '+y+')" fill="#1e293b"/>';});
+  return s+'</svg>';
+}
+function wbDrawSVG(d){
+  let s='<svg viewBox="0 0 1000 750" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block">';
+  String(d||'').split('|').forEach(st=>{if(!st)return;const pts=st.trim().split(' ');
+    if(pts.length===1){const [x,y]=pts[0].split(',');s+='<circle cx="'+x+'" cy="'+y+'" r="9" fill="#1e293b"/>';}
+    else s+='<polyline points="'+st+'" fill="none" stroke="#1e293b" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>';});
+  return s+'</svg>';
+}
+const WB_TYPES={draw:{icon:'✍️',name:'手寫／畫圖'},choice:{icon:'🔤',name:'選擇題'},text:{icon:'⌨️',name:'打字簡答'},staff:{icon:'🎼',name:'五線譜點選'}};
+const WB_LET='ABCD';
+/* ===== 📝 個人小白板 ===== */
+const WB={ref:null,live:null,ans:{},mode:null,tick:null};
+function wbMode(){if(WB.mode)return WB.mode;return TV()?'ans':'st';}
+function wbOn(){return !!(WB.live&&WB.live.q&&WB.live.on);}
+function wbAttach(){
+  if(WB.ref||!CC.on||!CLOUD.ref)return;
+  WB.ref=CLOUD.ref.parent.child('wb');
+  WB.ref.child('live').on('value',sn=>{WB.live=sn.val();wbRefresh();});
+  WB.ref.child('ans').on('value',sn=>{WB.ans=sn.val()||{};wbPaint();wbBar();if($('#wbOv')&&$('#wbOv').dataset.k==='all')wbGallery();if($('#wbOv')&&$('#wbOv').dataset.k==='stat')wbStats();});
+}
+setInterval(()=>{wbAttach();if(wbOn())wbBar();},1000);
+function wbNeedCloud(){
+  if(CC.on&&CLOUD.ref){wbAttach();return false;}
+  modal('<div style="font-size:54px">☁️</div><h2>小白板需要先連上雲端</h2><div>學生的平板要透過雲端把答案傳回來。<br>請到「設定」→「☁️ 雲端連動」按「連線」，再回來開小白板。</div><div class="acts"><button class="btn pri" data-act="x">知道了</button></div>','',{});return true;}
+function wbAnsFor(no){const a=WB.ans[no];return a&&WB.live&&WB.live.q&&a.q===WB.live.q.id?a:null;}
+function wbHas(a,t){if(!a)return false;if(t==='choice')return a.v!=null;if(t==='text')return !!(a.v&&String(a.v).trim());if(t==='draw')return !!a.d;if(t==='staff')return !!(a.n&&a.n.length);return false;}
+function wbAnsHTML(a,q,big){
+  const t=q.type;if(!wbHas(a,t))return '<div class="wbe">'+(big?'還沒作答':'…')+'</div>';
+  if(t==='choice'){const o=(q.opts||[])[a.v];return '<div class="wbc"><b>'+WB_LET[a.v]+'</b>'+(o?'<small>'+esc(o)+'</small>':'')+'</div>';}
+  if(t==='text'){const v=String(a.v),L=[...v].length;return '<div class="wbt" style="font-size:'+(big?(L<=6?64:L<=16?42:28):(L<=3?40:L<=6?28:L<=12?20:15))+'px">'+esc(v)+'</div>';}
+  if(t==='draw')return '<div class="wbg">'+wbDrawSVG(a.d)+'</div>';
+  return '<div class="wbg">'+wbStaffSVG(a.n)+'</div>';
+}
+function wbJudge(a,q){if(q.type!=='choice'||q.key==null||!a||a.v==null)return '';return a.v===q.key?' ok':' ng';}
+function wbPaint(){
+  const m=$('#map');if(!m)return;m.querySelectorAll('.wbo').forEach(x=>x.remove());
+  const c=cur();if(!wbOn()||!c||WB.live.cls!==c.id||view!=='class')return;
+  const q=WB.live.q,mode=wbMode();let h='';
+  SEATS.forEach(st=>{const no=c.seats[st.id];if(no==null)return;const a=wbAnsFor(no),has=wbHas(a,q.type),done=a&&a.done&&has;
+    const pos='left:'+st.x+'px;top:'+st.y+'px;width:'+st.w+'px;height:'+st.h+'px';
+    if(mode==='ans')h+='<div class="wbo full'+(done?' done':has?' ing':'')+wbJudge(a,q)+'" data-wbno="'+no+'" style="'+pos+'"><span class="wbn">'+no+'</span>'+wbAnsHTML(a,q,false)+(done?'<i class="wbk">✅</i>':has?'<i class="wbk">✏️</i>':'')+'</div>';
+    else if(has)h+='<div class="wbo st" style="'+pos+'"><i class="wbk">'+(done?'✅':'✏️')+'</i></div>';});
+  m.insertAdjacentHTML('beforeend',h);
+}
+function wbLeft(){const q=WB.live.q;if(!q.end)return null;return Math.max(0,Math.ceil((q.end-cloudNow())/1000));}
+function wbClosed(){const q=WB.live&&WB.live.q;if(!q)return true;if(q.closed)return true;const l=wbLeft();return l!=null&&l<=0;}
+function wbCounts(){const c=S.classes.find(x=>x.id===WB.live.cls),q=WB.live.q,ab=c?absentSet(c):new Set();let tot=0,done=0,ing=0;
+  (c?c.students:[]).forEach(s=>{if(!s.group||ab.has(s.no))return;tot++;const a=wbAnsFor(s.no);if(a&&a.done&&wbHas(a,q.type))done++;else if(wbHas(a,q.type))ing++;});return {tot,done,ing};}
+function wbBar(){
+  let b=$('#wbBar');
+  if(!wbOn()){if(b)b.remove();return;}
+  if(!b){b=document.createElement('div');b.id='wbBar';document.body.appendChild(b);}
+  const q=WB.live.q,T=WB_TYPES[q.type],l=wbLeft(),cl=wbClosed(),k=wbCounts(),c=cur(),other=!c||c.id!==WB.live.cls;
+  const tm=cl?'<span class="wbtm end">已收卷</span>':l==null?'<span class="wbtm">不限時</span>':'<span class="wbtm'+(l<=10?' hot':'')+'">⏱ '+Math.floor(l/60)+':'+String(l%60).padStart(2,'0')+'</span>';
+  const html='<div class="wbq"><b>'+T.icon+' '+T.name+'</b>'+(q.text?'<span>'+esc(q.text)+'</span>':'')+(other?'<em>（'+esc(WB.live.cname||'')+'）</em>':'')+'</div>'+tm+
+    '<span class="wbcnt">已交 <b>'+k.done+'</b>／'+k.tot+(k.ing?' <small>作答中 '+k.ing+'</small>':'')+'</span>'+
+    '<button data-wb="qr">📱 加入</button><button data-wb="mode">'+(wbMode()==='ans'?'🙈 只看狀態':'👁 顯示答案')+'</button><button data-wb="all">🔍 全班一覽</button>'+
+    (q.type==='choice'?'<button data-wb="stat">📊 統計</button>':'')+
+    (cl?'<button data-wb="reopen">↩ 再開放</button>':'<button data-wb="close">⏹ 收卷</button>')+'<button data-wb="new" class="pri">＋ 新題目</button><button data-wb="end" class="x">✖ 結束</button>';
+  if(b.dataset.h!==html){b.innerHTML=html;b.dataset.h=html;}
+  if(cl&&!q.closed&&l!=null&&!WB.beeped){WB.beeped=q.id;try{ensureAudio();tone(660,0.25,'sine',0.25);setTimeout(()=>tone(880,0.4,'sine',0.25),250);}catch(e){}}
+}
+function wbRefresh(){if(!WB.live||WB.beeped!==(WB.live.q&&WB.live.q.id))WB.beeped=null;wbBar();wbPaint();
+  const o=$('#wbOv');if(o){if(!wbOn()&&o.dataset.k!=='setup')o.remove();else if(o.dataset.k==='all')wbGallery();else if(o.dataset.k==='stat')wbStats();}}
+function wbOv(k,html,cls){let o=$('#wbOv');if(!o){o=document.createElement('div');o.id='wbOv';document.body.appendChild(o);
+  o.addEventListener('click',e=>{if(e.target===o)o.remove();});}o.dataset.k=k;o.innerHTML='<div class="wbbox '+(cls||'')+'"><button class="wbclose" data-wb="ovx">✕</button>'+html+'</div>';return o;}
+let WBS={type:'draw',text:'',n:4,opts:['','','',''],time:60};
+function wbSetup(){
+  if(wbNeedCloud())return;const c=cur();if(!c){toast('請先選班級');return;}
+  const t=WBS.type;let h='<h2>📝 小白板：出題</h2><div class="wbtypes">'+Object.keys(WB_TYPES).map(k=>'<button data-wbt="'+k+'" class="'+(k===t?'on':'')+'"><i>'+WB_TYPES[k].icon+'</i>'+WB_TYPES[k].name+'</button>').join('')+'</div>'+
+    '<label class="wbl">題目（可以不填，直接口頭說）<input id="wbText" maxlength="60" value="'+esc(WBS.text)+'" placeholder="例如：第 12 頁第 2 小節的節奏是？"></label>';
+  if(t==='choice')h+='<div class="wbl">選項數 '+[2,3,4].map(n=>'<button data-wbn="'+n+'" class="chip'+(n===WBS.n?' on':'')+'">'+n+' 個</button>').join('')+'</div><div class="wbopts">'+
+    Array.from({length:WBS.n},(_,i)=>'<label><b>'+WB_LET[i]+'</b><input data-wbo="'+i+'" maxlength="20" value="'+esc(WBS.opts[i]||'')+'" placeholder="選項文字（可空白）"></label>').join('')+'</div>';
+  if(t==='staff')h+='<div class="small" style="margin:6px 0">學生在平板的五線譜上點一下就放一個音符，再點一次可以拿掉。</div>';
+  h+='<div class="wbl">作答時間 '+[[30,'30 秒'],[60,'1 分'],[90,'1分半'],[120,'2 分'],[180,'3 分'],[0,'不限時']].map(x=>'<button data-wbtm="'+x[0]+'" class="chip'+(x[0]===WBS.time?' on':'')+'">'+x[1]+'</button>').join('')+'</div>'+
+    '<div class="acts"><button class="btn" data-wb="qr">📱 先顯示加入 QR</button><button class="btn pri" data-wb="go">▶ 開始作答</button></div>';
+  wbOv('setup',h,'setup');
+}
+function wbReadSetup(){const t=$('#wbText');if(t)WBS.text=t.value.trim();document.querySelectorAll('[data-wbo]').forEach(i=>WBS.opts[+i.dataset.wbo]=i.value.trim());}
+function wbStart(){
+  wbReadSetup();const c=cur();if(!c||!WB.ref)return;
+  const roster={};c.students.forEach(s=>roster[s.no]={n:s.name,g:s.group||0});
+  const now=cloudNow(),q={id:Math.random().toString(36).slice(2,9),type:WBS.type,text:WBS.text||'',start:now,end:WBS.time?now+WBS.time*1000:null,closed:false};
+  if(q.type==='choice'){q.n=WBS.n;q.opts=WBS.opts.slice(0,WBS.n);}
+  WB.ref.child('ans').set(null).then(()=>WB.ref.child('live').set({on:true,cls:c.id,cname:c.name,roster:roster,q:q}));
+  const o=$('#wbOv');if(o)o.remove();WB.mode=null;toast('開始作答！');WBS.text='';WBS.opts=['','','',''];
+}
+function wbURL(){const base=/^https?:/.test(location.protocol)?location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,''):'https://weimusic.github.io/classroom-/';
+  return base+'wb.html?k='+CLOUD.ref.parent.key;}
+function wbQR(){
+  if(wbNeedCloud())return;const u=wbURL();
+  wbOv('qr','<h2>📱 用平板掃描加入小白板</h2><div id="wbqrc" class="wbqr"></div><div class="small" style="word-break:break-all;margin-top:8px">'+esc(u)+'</div><div class="small">也可以把這個網址貼到 Google Classroom。同一台平板之後打開會記得是誰。</div><div class="acts"><button class="btn" data-wb="copy">📋 複製網址</button>'+(wbOn()?'':'<button class="btn pri" data-wb="setup">回到出題</button>')+'</div>','qr');
+  const draw=()=>{const el=$('#wbqrc');if(!el)return;el.innerHTML='';new QRCode(el,{text:u,width:340,height:340,correctLevel:QRCode.CorrectLevel.M});};
+  if(window.QRCode)draw();else loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js').then(draw).catch(()=>{const el=$('#wbqrc');if(el)el.textContent='QR code 載入失敗，請用下面的網址';});
+}
+function wbGallery(){
+  const c=S.classes.find(x=>x.id===WB.live.cls);if(!c)return;const q=WB.live.q,ab=absentSet(c);let h='<h2>🔍 全班一覽'+(q.text?'：'+esc(q.text):'')+'</h2><div class="wbgal">';
+  for(let g=1;g<=5;g++){const mem=c.students.filter(s=>s.group===g).sort((a,b)=>a.no-b.no);if(!mem.length)continue;const G=LAYOUT[g-1];
+    h+='<div class="wbgrp" style="background:'+G.color+';border-color:'+G.fl+'"><div class="wbgh" style="background:'+G.fl+'">第 '+g+' 組</div><div class="wbtiles">';
+    mem.forEach(s=>{const a=wbAnsFor(s.no),has=wbHas(a,q.type),done=a&&a.done&&has;
+      h+='<div class="wbtile'+(done?' done':has?' ing':'')+(ab.has(s.no)?' abs':'')+wbJudge(a,q)+'" data-wbno="'+s.no+'"><div class="wbtn">'+s.no+' '+esc(s.name)+(done?' ✅':has?' ✏️':'')+'</div><div class="wbtc '+q.type+'">'+(ab.has(s.no)?'<div class="wbe">請假</div>':wbAnsHTML(a,q,true))+'</div></div>';});
+    h+='</div></div>';}
+  wbOv('all',h+'</div>','gal');
+}
+function wbOne(no){const c=S.classes.find(x=>x.id===WB.live.cls);const s=c&&c.students.find(x=>x.no===+no);if(!s)return;const q=WB.live.q,a=wbAnsFor(s.no);
+  wbOv('one','<h2>'+s.no+' 號 '+esc(s.name)+'</h2><div class="wbonec '+q.type+wbJudge(a,q)+'">'+wbAnsHTML(a,q,true)+'</div><div class="acts"><button class="btn" data-wb="all">🔍 全班一覽</button></div>','one');}
+function wbStats(){const c=S.classes.find(x=>x.id===WB.live.cls);if(!c)return;const q=WB.live.q,cnt=Array(q.n||4).fill(0),who=cnt.map(()=>[]);
+  c.students.forEach(s=>{const a=wbAnsFor(s.no);if(a&&a.v!=null&&a.v<cnt.length){cnt[a.v]++;who[a.v].push(s.no);}});const mx=Math.max(1,...cnt),tot=cnt.reduce((x,y)=>x+y,0);
+  let h='<h2>📊 選擇統計'+(q.text?'：'+esc(q.text):'')+'</h2><div class="small">點選項右邊的「設為正解」，座位會顯示答對（綠）、答錯（紅）。</div><div class="wbst">';
+  cnt.forEach((n,i)=>{h+='<div class="wbsr'+(q.key===i?' key':'')+'"><b>'+WB_LET[i]+'</b><span class="wbso">'+esc((q.opts||[])[i]||'')+'</span><div class="wbsb"><i style="width:'+(n/mx*100)+'%"></i></div><span class="wbsn">'+n+' 人'+(tot?'（'+Math.round(n/tot*100)+'%）':'')+'</span><button class="chip'+(q.key===i?' on':'')+'" data-wbkey="'+i+'">'+(q.key===i?'✔ 正解':'設為正解')+'</button></div><div class="wbsw">'+(who[i].length?who[i].join('、')+' 號':'')+'</div>';});
+  wbOv('stat',h+'</div>'+(q.key!=null?'<div class="acts"><button class="btn" data-wbkey="-1">取消正解</button></div>':''),'stat');}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-wbt]');if(t){wbReadSetup();WBS.type=t.dataset.wbt;wbSetup();return;}
+  const n=e.target.closest('[data-wbn]');if(n){wbReadSetup();WBS.n=+n.dataset.wbn;wbSetup();return;}
+  const tm=e.target.closest('[data-wbtm]');if(tm){wbReadSetup();WBS.time=+tm.dataset.wbtm;wbSetup();return;}
+  const ky=e.target.closest('[data-wbkey]');if(ky&&WB.ref){const v=+ky.dataset.wbkey;WB.ref.child('live/q/key').set(v<0?null:v);return;}
+  const o=e.target.closest('.wbo.full,.wbtile');if(o&&o.dataset.wbno&&wbOn()){e.stopPropagation();wbOne(o.dataset.wbno);return;}
+  const b=e.target.closest('[data-wb]');if(!b)return;const a=b.dataset.wb,q=WB.live&&WB.live.q;
+  if(a==='ovx'){const x=$('#wbOv');if(x)x.remove();}
+  else if(a==='qr'){wbReadSetup();wbQR();}
+  else if(a==='setup'||a==='new')wbSetup();
+  else if(a==='go')wbStart();
+  else if(a==='copy'){const u=wbURL();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('已複製網址'),()=>prompt('複製這個網址',u));}
+  else if(a==='mode'){WB.mode=wbMode()==='ans'?'st':'ans';wbBar();wbPaint();}
+  else if(a==='all')wbGallery();
+  else if(a==='stat')wbStats();
+  else if(a==='close'&&WB.ref)WB.ref.child('live/q/closed').set(true);
+  else if(a==='reopen'&&WB.ref&&q){const u={'live/q/closed':false};if(q.end&&q.end<=cloudNow())u['live/q/end']=cloudNow()+30000;WB.ref.update(u);toast(q.end&&q.end<=cloudNow()?'再開放 30 秒':'已再開放');}
+  else if(a==='end'&&WB.ref){WB.ref.child('live').set(null);const x=$('#wbOv');if(x)x.remove();}
+},true);
+{const _rc=renderClass;renderClass=function(){_rc.apply(this,arguments);wbPaint();};}
 
 renderAll();
 })();

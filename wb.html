@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>小白板</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;background:#e0f2fe;color:#0f172a;overscroll-behavior:none}
+body{display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#1e293b;color:#fff;font-size:20px}
+header .me{font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{border:0;border-radius:10px;padding:7px 12px;font-size:16px;background:#475569;color:#fff}
+.tm{font-weight:800;font-size:26px;background:#334155;border-radius:10px;padding:2px 12px;font-variant-numeric:tabular-nums}.tm.hot{background:#dc2626}
+main{flex:1;display:flex;flex-direction:column;padding:12px;gap:10px;min-height:0}
+.msg{margin:auto;text-align:center;font-size:26px;font-weight:700;color:#334155;line-height:1.6}.msg i{display:block;font-size:80px;font-style:normal}
+.q{background:#fff;border-radius:14px;padding:10px 14px;font-size:24px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.pad{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.board{background:#fff;border-radius:16px;box-shadow:0 3px 12px rgba(0,0,0,.15);touch-action:none;position:relative}
+canvas{display:block;border-radius:16px;touch-action:none}
+.tools{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.tools button,.big{border:0;border-radius:14px;padding:12px 22px;font-size:22px;font-weight:800;background:#fff;color:#0f172a;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.big.send{background:#2563eb;color:#fff;padding:14px 40px;font-size:26px}.big.sent{background:#16a34a;color:#fff}
+.opts{display:grid;gap:14px;width:100%;max-width:900px;grid-template-columns:1fr 1fr}
+.opt{border:5px solid #cbd5e1;background:#fff;border-radius:20px;padding:22px 10px;font-size:26px;font-weight:800;display:flex;align-items:center;gap:14px;justify-content:center;min-height:120px}
+.opt b{font-size:64px;color:#1e3a8a}.opt.on{border-color:#2563eb;background:#dbeafe}.opt.ok{border-color:#16a34a;background:#dcfce7}.opt.ng{border-color:#dc2626;background:#fee2e2}
+textarea{width:100%;max-width:900px;height:100%;max-height:260px;font-size:40px;font-weight:700;border:4px solid #cbd5e1;border-radius:18px;padding:16px;resize:none;font-family:inherit}
+.pick{flex:1;overflow:auto}.pick h2{text-align:center;margin:6px 0 12px}
+.grp{border:4px solid;border-radius:18px;padding:10px;margin-bottom:12px}.grp h3{margin:0 0 8px;display:inline-block;color:#fff;border-radius:10px;padding:2px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.grid button{border:0;border-radius:14px;padding:14px 6px;font-size:22px;font-weight:800;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.1)}.grid button small{display:block;font-size:16px;color:#64748b}
+.lock{position:absolute;inset:0;background:rgba(255,255,255,.35);border-radius:16px}
+.res{font-size:28px;font-weight:800;text-align:center}
+</style></head><body>
+<header><span class="me" id="me">📝 小白板</span><span class="tm" id="tm" style="display:none"></span><button id="who" style="display:none">換人</button></header>
+<main id="main"><div class="msg"><i>⏳</i>連線中…</div></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+function wbStaffSVG(notes,key){
+  let s='<svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block">';
+  for(let i=0;i<5;i++){const y=180+i*60;s+='<line x1="10" x2="990" y1="'+y+'" y2="'+y+'" stroke="#334155" stroke-width="5"/>';}
+  s+='<text x="18" y="452" font-size="330" fill="#334155" font-family="serif">𝄞</text>';
+  (notes||[]).forEach(n=>{const y=420-n.p*30;
+    for(let q=-2;q>=n.p;q-=2)s+='<line x1="'+(n.x-55)+'" x2="'+(n.x+55)+'" y1="'+(420-q*30)+'" y2="'+(420-q*30)+'" stroke="#334155" stroke-width="5"/>';
+    for(let q=10;q<=n.p;q+=2)s+='<line x1="'+(n.x-55)+'" x2="'+(n.x+55)+'" y1="'+(420-q*30)+'" y2="'+(420-q*30)+'" stroke="#334155" stroke-width="5"/>';
+    s+='<ellipse cx="'+n.x+'" cy="'+y+'" rx="36" ry="26" transform="rotate(-20 '+n.x+' '+y+')" fill="#1e293b"/>';});
+  return s+'</svg>';
+}
+function wbDrawSVG(d){
+  let s='<svg viewBox="0 0 1000 750" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block">';
+  String(d||'').split('|').forEach(st=>{if(!st)return;const pts=st.trim().split(' ');
+    if(pts.length===1){const [x,y]=pts[0].split(',');s+='<circle cx="'+x+'" cy="'+y+'" r="9" fill="#1e293b"/>';}
+    else s+='<polyline points="'+st+'" fill="none" stroke="#1e293b" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>';});
+  return s+'</svg>';
+}
+const WB_TYPES={draw:{icon:'✍️',name:'手寫／畫圖'},choice:{icon:'🔤',name:'選擇題'},text:{icon:'⌨️',name:'打字簡答'},staff:{icon:'🎼',name:'五線譜點選'}};
+const WB_LET='ABCD';
+
+(function(){
+const $=s=>document.querySelector(s),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL=[['#f5957a','#ecc3c6'],['#fb8a3c','#fdef9a'],['#22c55e','#c9f0c4'],['#38bdf8','#cfe8fb'],['#a78bfa','#e3d7fb']];
+const K=new URLSearchParams(location.search).get('k');
+const main=$('#main');
+if(!K){main.innerHTML='<div class="msg"><i>🔗</i>請用老師給的 QR code 或連結進入</div>';return;}
+firebase.initializeApp({apiKey:"AIzaSyAx7fpR0OvfBkHDd9ugOPy5AsqnT_MKN9U",authDomain:"classroom-ad44d.firebaseapp.com",databaseURL:"https://classroom-ad44d-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"classroom-ad44d"});
+const db=firebase.database(),R=db.ref('rooms/'+K+'/wb');let off=0;db.ref('.info/serverTimeOffset').on('value',s=>off=s.val()||0);
+const now=()=>Date.now()+off;
+let live=null,me=null,qid=null,A=null,dirty=false,upT=null,shown='';
+function meKey(){return 'wb_me_'+(live&&live.cls);}
+function loadMe(){try{const v=localStorage.getItem(meKey());me=v?+v:null;}catch(e){me=null;}if(me!=null&&!(live.roster&&live.roster[me]))me=null;}
+function saveMe(v){me=v;try{if(v==null)localStorage.removeItem(meKey());else localStorage.setItem(meKey(),v);}catch(e){}}
+function closed(){const q=live&&live.q;return !q||q.closed||(q.end&&now()>=q.end);}
+R.child('live').on('value',sn=>{live=sn.val();route();},e=>{main.innerHTML='<div class="msg"><i>⚠️</i>連不上雲端，請老師確認</div>';});
+function header(){const r=live&&live.roster&&me!=null?live.roster[me]:null;$('#me').textContent=r?me+' 號 '+r.n:'📝 小白板';$('#who').style.display=r?'':'none';}
+$('#who').onclick=()=>{if(confirm('要換成其他同學嗎？')){saveMe(null);shown='';route();}};
+function route(){
+  if(!live||!live.on||!live.q){header();$('#tm').style.display='none';qid=null;shown='wait0';main.innerHTML='<div class="msg"><i>🙂</i>'+(me!=null?'準備好了！<br>':'')+'等老師出題…</div>';return;}
+  loadMe();header();
+  if(me==null){shown='pick';pick();return;}
+  if(live.q.id!==qid){qid=live.q.id;A=null;R.child('ans/'+me).get().then(s=>{const v=s.val();A=v&&v.q===qid?v:{q:qid};build();});return;}
+  if(A)refresh();
+}
+function pick(){
+  const ro=live.roster||{},gs={};Object.keys(ro).forEach(n=>{const g=ro[n].g||0;(gs[g]=gs[g]||[]).push(+n);});
+  let h='<div class="pick"><h2>👇 點你的名字</h2>';
+  Object.keys(gs).sort((a,b)=>(+a||9)-(+b||9)).forEach(g=>{const c=COL[(+g||1)-1]||COL[0];
+    h+='<div class="grp" style="border-color:'+c[0]+';background:'+c[1]+'"><h3 style="background:'+c[0]+'">'+(+g?'第 '+g+' 組':'其他')+'</h3><div class="grid">'+gs[g].sort((a,b)=>a-b).map(n=>'<button data-me="'+n+'">'+n+' 號<small>'+esc(ro[n].n)+'</small></button>').join('')+'</div></div>';});
+  main.innerHTML=h+'</div>';
+}
+main.addEventListener('click',e=>{const b=e.target.closest('[data-me]');if(b){const n=+b.dataset.me;if(confirm('你是 '+n+' 號 '+live.roster[n].n+' 嗎？')){saveMe(n);qid=null;route();}}});
+function push(now_){clearTimeout(upT);const go=()=>{if(me==null||!A)return;A.q=qid;A.t=firebase.database.ServerValue.TIMESTAMP;R.child('ans/'+me).set(A);dirty=false;};if(now_)go();else upT=setTimeout(go,350);}
+function has(){const t=live.q.type;if(t==='choice')return A.v!=null;if(t==='text')return !!(A.v&&A.v.trim());if(t==='draw')return !!A.d;return !!(A.n&&A.n.length);}
+let strokes=[],cur=null,cv=null,ctx=null;
+function build(){
+  const q=live.q,t=q.type;let h=q.text?'<div class="q">'+esc(q.text)+'</div>':'';
+  if(t==='choice')h+='<div class="pad"><div class="opts">'+Array.from({length:q.n||4},(_,i)=>'<button class="opt" data-op="'+i+'"><b>'+WB_LET[i]+'</b>'+(q.opts&&q.opts[i]?'<span>'+esc(q.opts[i])+'</span>':'')+'</button>').join('')+'</div></div>';
+  else if(t==='text')h+='<div class="pad"><textarea id="ta" maxlength="40" placeholder="在這裡打字…">'+esc(A.v||'')+'</textarea></div>';
+  else h+='<div class="pad" id="pad"><div class="board" id="bd"></div></div><div class="tools"><button data-tl="undo">↶ 復原</button><button data-tl="clr">🗑 全部擦掉</button></div>';
+  h+='<div class="tools" id="act"></div>';
+  main.innerHTML=h;shown='q';
+  if(t==='text'){const ta=$('#ta');ta.oninput=()=>{A.v=ta.value;A.done=false;push();refresh();};}
+  if(t==='draw'){strokes=A.d?A.d.split('|').map(s=>s.split(' ').map(p=>p.split(',').map(Number))):[];setupCanvas();}
+  if(t==='staff'){A.n=A.n||[];drawStaff();}
+  refresh();
+}
+function size(ar){const p=$('#pad');const W=p.clientWidth,H=p.clientHeight;let w=W,h=W/ar;if(h>H){h=H;w=H*ar;}const b=$('#bd');b.style.width=w+'px';b.style.height=h+'px';return [w,h];}
+function setupCanvas(){
+  const [w,h]=size(4/3),dpr=window.devicePixelRatio||1;const b=$('#bd');b.innerHTML='<canvas id="cv"></canvas><div class="lock" id="lk" style="display:none"></div>';
+  cv=$('#cv');cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';ctx=cv.getContext('2d');ctx.scale(dpr*w/1000,dpr*h/750);redraw();
+  const P=e=>{const r=cv.getBoundingClientRect();return [Math.round((e.clientX-r.left)/r.width*1000),Math.round((e.clientY-r.top)/r.height*750)];};
+  cv.onpointerdown=e=>{if(closed())return;cv.setPointerCapture(e.pointerId);cur=[P(e)];strokes.push(cur);redraw();};
+  cv.onpointermove=e=>{if(!cur)return;const p=P(e),l=cur[cur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<7)return;cur.push(p);redraw();sync(false);};
+  cv.onpointerup=cv.onpointercancel=()=>{if(!cur)return;cur=null;sync(true);};
+}
+function redraw(){if(!ctx)return;ctx.clearRect(0,0,1000,750);ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=16;ctx.strokeStyle=ctx.fillStyle='#1e293b';
+  strokes.forEach(s=>{if(s.length===1){ctx.beginPath();ctx.arc(s[0][0],s[0][1],9,0,7);ctx.fill();return;}ctx.beginPath();ctx.moveTo(s[0][0],s[0][1]);s.forEach(p=>ctx.lineTo(p[0],p[1]));ctx.stroke();});}
+function sync(fin){A.d=strokes.map(s=>s.map(p=>p.join(',')).join(' ')).join('|');A.done=false;push(false);if(fin)refresh();}
+function drawStaff(){
+  size(1000/600);const b=$('#bd');b.innerHTML=wbStaffSVG(A.n)+'<div class="lock" id="lk" style="display:none"></div>';
+  const sv=b.querySelector('svg');sv.style.touchAction='none';
+  sv.onpointerdown=e=>{if(closed())return;const r=sv.getBoundingClientRect(),x=Math.round((e.clientX-r.left)/r.width*1000),y=(e.clientY-r.top)/r.height*600;
+    if(x<170)return;const p=Math.max(-4,Math.min(12,Math.round((420-y)/30)));
+    const i=A.n.findIndex(n=>Math.abs(n.x-x)<45&&n.p===p);if(i>=0)A.n.splice(i,1);else A.n.push({x:Math.min(950,x),p:p});
+    A.n.sort((a,b)=>a.x-b.x);A.done=false;push();drawStaff();refresh();};
+}
+main.addEventListener('click',e=>{
+  if(closed())return;
+  const o=e.target.closest('[data-op]');if(o){A.v=+o.dataset.op;A.done=true;push(true);refresh();return;}
+  const t=e.target.closest('[data-tl]');if(t){if(live.q.type==='draw'){if(t.dataset.tl==='undo')strokes.pop();else if(confirm('全部擦掉？'))strokes=[];redraw();sync(true);}
+    else{if(t.dataset.tl==='undo')A.n.pop();else if(confirm('全部擦掉？'))A.n=[];A.done=false;push();drawStaff();refresh();}return;}
+  const s=e.target.closest('[data-send]');if(s){A.done=s.dataset.send==='1';push(true);refresh();}
+});
+function refresh(){
+  if(!live||!live.q||!A)return;const q=live.q,cl=closed();
+  document.querySelectorAll('[data-op]').forEach(b=>{const i=+b.dataset.op;b.className='opt'+(A.v===i?' on':'')+(q.key!=null&&cl?(i===q.key?' ok':A.v===i?' ng':''):'');});
+  const ta=$('#ta');if(ta)ta.disabled=cl;const lk=$('#lk');if(lk)lk.style.display=cl?'':'none';
+  const act=$('#act');if(act){let h='';
+    if(cl)h='<div class="res">'+(q.type==='choice'&&q.key!=null&&A.v!=null?(A.v===q.key?'🎉 答對了！':'💪 正確答案是 '+WB_LET[q.key]):'⏹ 時間到，老師收卷了')+'</div>';
+    else if(q.type==='choice')h=A.v!=null?'<div class="res">✅ 已選 '+WB_LET[A.v]+'（可以改）</div>':'';
+    else if(A.done)h='<button class="big sent" data-send="0">✅ 已送出（點這裡修改）</button>';
+    else h='<button class="big send" data-send="1"'+(has()?'':' disabled style="opacity:.4"')+'>📤 送出</button>';
+    if(act.innerHTML!==h)act.innerHTML=h;}
+}
+setInterval(()=>{const t=$('#tm');if(!live||!live.q||!live.on){t.style.display='none';return;}const q=live.q;
+  if(q.closed||(q.end&&now()>=q.end)){t.style.display='';t.textContent='收卷';t.className='tm';}
+  else if(q.end){const l=Math.max(0,Math.ceil((q.end-now())/1000));t.style.display='';t.textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');t.className='tm'+(l<=10?' hot':'');}
+  else t.style.display='none';
+  if(shown==='q')refresh();},500);
+window.addEventListener('resize',()=>{if(shown!=='q'||!live||!live.q)return;if(live.q.type==='draw')setupCanvas();if(live.q.type==='staff')drawStaff();});
+})();
+</script></body></html>
