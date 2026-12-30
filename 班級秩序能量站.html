@@ -968,6 +968,15 @@ tr.scrow:hover td{background:#f8fafc}
 .wbbox.stat{width:760px}.wbsr{display:flex;align-items:center;gap:10px;margin-top:10px;padding:6px 8px;border-radius:12px}.wbsr.key{background:#dcfce7}.wbsr>b{font-size:30px;width:34px;color:#1e3a8a}.wbso{width:150px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .wbsb{flex:1;height:30px;background:#f1f5f9;border-radius:8px;overflow:hidden}.wbsb i{display:block;height:100%;background:#60a5fa;border-radius:8px}.wbsr.key .wbsb i{background:#22c55e}.wbsn{width:110px;text-align:right;font-weight:700}
 .wbsw{font-size:13px;color:#64748b;margin-left:52px}
+.prkb{position:absolute;left:18px;top:14px;z-index:98;border:0;border-radius:999px;padding:10px 18px;font-size:18px;font-weight:800;background:linear-gradient(#fde68a,#f59e0b);color:#7c2d12;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer}
+.prk{position:absolute;left:18px;top:70px;bottom:150px;width:min(520px,92vw);z-index:99;background:rgba(255,255,255,.94);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden}.prk.hidden{display:none}
+.bkh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 4px}.bkh h2{margin:0;color:#92400e}.bkh button{border:0;background:#e2e8f0;border-radius:50%;width:36px;height:36px;font-size:16px;cursor:pointer}
+.bktab{display:flex;gap:6px;padding:4px 16px 8px}.bktab button{border:2px solid #fcd34d;background:#fff;border-radius:999px;padding:4px 14px;font-weight:700;cursor:pointer}.bktab button.on{background:#f59e0b;border-color:#f59e0b;color:#fff}
+.bklist{flex:1;overflow:auto;padding:0 12px 12px}.bke{text-align:center;color:#64748b;padding:30px;font-size:18px}
+.bkr{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px 10px;margin-bottom:8px;border:2px solid #f1f5f9}.bkr.r1{border-color:#fbbf24;background:#fffbeb}.bkr.r2{border-color:#cbd5e1}.bkr.r3{border-color:#fdba74}
+.bkm{width:40px;text-align:center;font-size:28px;font-weight:800;color:#64748b}.bkw{flex:1;min-width:0}.bkw b{font-size:17px}.bkw small{display:block;color:#475569;font-size:14px}
+.bki{display:flex;gap:2px;margin-top:3px}.bki i{width:42px;height:42px;display:block}.bki i img{width:100%;height:100%;object-fit:contain}
+.bkn{font-size:30px;font-weight:900;color:#b45309}.bkn small{font-size:14px}
 </style>
 </head>
 <body>
@@ -1786,7 +1795,7 @@ function guardAction(a,g,el){
   else if(a==='box'){closeModal();openBox(g);}
   else if(a==='heal'){closeModal();const b=guard(c,g);if((c.groupPts[g]||0)<healCost(c)){toast('⭐ 不夠');return;}c.groupPts[g]-=healCost(c);b.sick=false;b.lastStreak=0;b.cleanFails=0;delete b.sickWhy;save();renderView();ensureAudio();fanfare();
     modal('<div class="heal"><span>💊</span><span class="hb">'+beastIcon(b)+'</span></div><h2>第 '+g+' 組的'+BEASTS[b.type].name+'康復了！</h2><div style="font-size:20px">謝謝大家用星星照顧牠，之後要一起加油，別再最後一名囉 💪</div><div class="acts"><button class="btn pri" data-act="x">太好了！</button></div>','party',{});}
-  else if(a==='reborn'){closeModal();const b=guard(c,g);confirmBox('送'+BEASTS[b.type].name+'回天上？','第 '+g+' 組會得到一顆神秘蛋（點 20 下會變成某一隻神獸的蛋），重新開始培育。已培育神獸數 +1。','送回天上',()=>{const from=b.type;c.beastLog=c.beastLog||[];c.beastLog.push({type:b.type,g:g,t:Date.now()});b.done=(b.done||0)+1;b.stage=0;b.boxes={};b.wall={};b.start=Date.now();b.lastRb={from:from,t:Date.now()};b.type='random';delete b.speechIdx;save();renderView();showReborn(c,g,from);});}
+  else if(a==='reborn'){closeModal();const b=guard(c,g);confirmBox('送'+BEASTS[b.type].name+'回天上？','第 '+g+' 組會得到一顆神秘蛋（點 20 下會變成某一隻神獸的蛋），重新開始培育。已培育神獸數 +1。','送回天上',()=>{const from=b.type;c.beastLog=c.beastLog||[];c.beastLog.push({type:b.type,g:g,t:Date.now(),m:c.students.filter(s=>s.group===g).sort((x,y)=>x.no-y.no).map(s=>s.name)});b.done=(b.done||0)+1;b.stage=0;b.boxes={};b.wall={};b.start=Date.now();b.lastRb={from:from,t:Date.now()};b.type='random';delete b.speechIdx;save();renderView();showReborn(c,g,from);});}
   else if(a==='rbshow'){closeModal();const b=guard(c,g);if(b.lastRb)showReborn(c,g,b.lastRb.from);}
 }
 $('#overlay').addEventListener('click',e=>{const b=e.target.closest('[data-gd]');if(!b)return;e.stopPropagation();guardAction(b.dataset.gd,+b.dataset.g,b);},true);
@@ -2404,7 +2413,7 @@ function archClass(c){
   const gb={};[1,2,3,4,5].forEach(g=>{const b=c.guard&&c.guard[g];gb[g]=b?{type:b.type,stage:b.stage,done:b.done||0}:null;});
   const full={lessons:c.lessons||[],att:c.att||{},tasks:c.tasks||[]},sum={};
   studs.forEach(s=>{sum[s.no]=studentSum(full,s.no);});
-  return {id:c.id,name:c.name,students:studs,sum:sum,beastList:(c.beastLog||[]).map(x=>({type:x.type,g:x.g,t:x.t})),nLessons:(c.lessons||[]).length,nBeasts:(c.beastLog||[]).length,nBox:(c.boxLog||[]).length,baskets:c.baskets||0,energy:c.energy||0,groupPts:c.groupPts||{},guard:gb};
+  return {id:c.id,name:c.name,students:studs,sum:sum,beastList:(c.beastLog||[]).map(x=>({type:x.type,g:x.g,t:x.t,m:x.m})),nLessons:(c.lessons||[]).length,nBeasts:(c.beastLog||[]).length,nBox:(c.boxLog||[]).length,baskets:c.baskets||0,energy:c.energy||0,groupPts:c.groupPts||{},guard:gb};
 }
 function archClassFull(c){return Object.assign(archClass(c),{lessons:c.lessons||[],bonusLog:c.bonusLog||[],att:c.att||{},tasks:c.tasks||[],boxLog:c.boxLog||[],beastLog:c.beastLog||[],redeems:c.redeems||[],roles:c.roles||{}});}
 function resetClassForNewSem(c,clearRoles){
@@ -2534,13 +2543,27 @@ function openParadise(){
   $('#para').innerHTML='<div class="pstage"><div class="pbeasts">'+bh+'</div></div><div class="ppet">'+pet+'</div>'+
     '<div class="phead"><h1>🎵 神獸樂園</h1><div>'+(L.length?'這裡住著各班一起養大、回到天上的 <b>'+L.length+'</b> 隻神獸':'神獸養大、送回天上之後，就會住進這裡喔！')+'</div></div>'+
     '<div class="pstones"><div class="psthint">✨ 點一顆班級石頭，前往那一班的上課畫面</div><div class="pstrow">'+stones+'</div></div>'+
-    '<button class="px" data-pst="__close">✕</button>';
+    '<button class="prkb" data-prk="cur">🏆 送神獸排行榜</button><div class="prk hidden" id="prk"></div><button class="px" data-pst="__close">✕</button>';
   $('#para').classList.remove('hidden');ensureAudio();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,0.5,'sine',0.12),i*180));
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-pst2]')){openParadise();return;}const b=e.target.closest('#para [data-pst]');if(!b)return;const id=b.dataset.pst;
   $('#para').classList.add('hidden');$('#para').innerHTML='';
   if(id==='__close')return;
   if(id!==S.cur){S.cur=id;save();}view='class';renderAll();ensureAudio();tone(1046,0.15,'triangle',0.2);const c=cur();if(c)toast('🪨 來到 '+c.name+' 的教室');});
+
+/* 🏆 送神獸排行榜 */
+function beastRank(all){const M={};
+  const add=(key,lab,g,x,names)=>{const o=M[key]=M[key]||{lab:lab,g:g,n:0,ty:[],names:null,t:0};o.n++;o.ty.push(x.type);if(x.m&&x.m.length&&(x.t||0)>=o.t){o.names=x.m;}o.t=Math.max(o.t,x.t||0);if(!o.names&&names)o.fb=names;};
+  S.classes.forEach(c=>(c.beastLog||[]).forEach(x=>{if(!BEASTS[x.type]||x.type==='random')return;add('c|'+c.id+'|'+x.g,c.name,x.g,x,c.students.filter(s=>s.group===x.g).sort((a,b)=>a.no-b.no).map(s=>s.name));}));
+  if(all)(S.archives||[]).forEach(a=>a.classes.forEach(k=>(k.beastList||[]).forEach(x=>{if(!BEASTS[x.type])return;add('a|'+a.id+'|'+k.id+'|'+x.g,k.name+'（'+archLabel(a)+'）',x.g,x,(k.students||[]).filter(s=>s.group===x.g).map(s=>s.name));})));
+  return Object.values(M).map(o=>Object.assign(o,{names:o.names||o.fb||[]})).sort((a,b)=>b.n-a.n||a.t-b.t);}
+function drawBeastRank(sc){const el=$('#prk');if(!el)return;const L=beastRank(sc==='all');let rk=0,prev=null;
+  const rows=L.slice(0,30).map((o,i)=>{if(o.n!==prev){rk=i+1;prev=o.n;}const md=rk===1?'🥇':rk===2?'🥈':rk===3?'🥉':rk;
+    const ic=o.ty.slice(-8).map(t=>'<i>'+BEASTS[t].st[4]+'</i>').join('');
+    return '<div class="bkr r'+Math.min(rk,4)+'"><span class="bkm">'+md+'</span><div class="bkw"><b>'+esc(o.lab)+' 第 '+o.g+' 組</b><small>'+esc(o.names.join('、'))+'</small><div class="bki">'+ic+'</div></div><span class="bkn">'+o.n+'<small> 隻</small></span></div>';}).join('');
+  el.innerHTML='<div class="bkh"><h2>🏆 送神獸排行榜</h2><button data-prk="x">✕</button></div><div class="bktab"><button data-prk="cur" class="'+(sc!=='all'?'on':'')+'">本學期</button>'+((S.archives||[]).length?'<button data-prk="all" class="'+(sc==='all'?'on':'')+'">含過去學期</button>':'')+'</div><div class="bklist">'+(rows||'<div class="bke">還沒有小組把神獸送回天上，加油！</div>')+'</div>';
+  el.classList.remove('hidden');}
+document.addEventListener('click',e=>{const b=e.target.closest('#para [data-prk]');if(!b)return;e.stopPropagation();const k=b.dataset.prk;if(k==='x'){$('#prk').classList.add('hidden');return;}drawBeastRank(k);ensureAudio();tone(880,0.12,'triangle',0.15);},true);
 
 /* ---------- 🏅 名次加分 ---------- */
 let RK=[];
