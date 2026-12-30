@@ -1667,7 +1667,8 @@ function marksSince(c,no,t){let n=0;(c.lessons||[]).forEach(l=>{if(l.start>=t)n+
 function eligible(c,g,no){return marksSince(c,no,cycleStart(guard(c,g)))<=boxMax();}
 function prizePool(c,g,no){
   const b=guard(c,g),ok=eligible(c,g,no),used={};Object.values(b.boxes||{}).forEach(r=>used[r.prize]=(used[r.prize]||0)+1);
-  return boxPrizes().filter(x=>(+x.w||0)>0&&(!x.elig||ok)&&(!x.cap||(used[x.name]||0)<x.cap));
+  const won=new Set((c.boxLog||[]).filter(l=>l.no===no).map(l=>l.prize));
+  return boxPrizes().filter(x=>(+x.w||0)>0&&(!x.elig||ok)&&(!x.cap||(used[x.name]||0)<x.cap)&&!(x.r==='SSR'&&won.has(x.name)));
 }
 function guard(c,g){c.guard=c.guard||{};if(!c.guard[g])c.guard[g]={type:BEAST_DEF[g],stage:0,done:0,boxes:{},start:Date.now()};if(!BEASTS[c.guard[g].type])c.guard[g].type=BEAST_DEF[g];return c.guard[g];}
 function beastIcon(b){return BEASTS[b.type].st[b.stage];}
